@@ -10,6 +10,8 @@
 | Inputs (`inputs/`) | Everything the user hands over, as given, with one header line; the format's folder for evidence. A card cites a file with a Source link. Never moved or deleted. |
 | Format (Intent Format) | How knowledge is written and its tools: `intent-format new`, `regen`, `check`, `open`, `next`, `frame`, `branch`, `migrate`. Installed once; not part of the harness. Its cold start (`intent-format next`) is the procedure Start a project wraps. |
 | Factory settings | `Intent-Harness/Factory-Settings/`: the harness exactly as installed, renewed by every install or update, never edited. `core/verify.mjs` compares against it and restores a file from it. |
+| Release | Something built going out to the people it is for: a deploy, a published package, an app build. Planned and recorded in one file, `sandbox/releases/<date>-<name>.md`. Not a version of the KB: many releases can go out while one version is in progress. |
+| Test copy · the live one | A test copy is where a release is tried first (staging, a dry run, a test install); the live one is what real people use. |
 | Module | A box with one job: what it takes, what it gives. `modules.md`. |
 | Role | A file of instructions: responsibility, what it knows, what it produces, what it pushes back on, which skills it uses. Judgment and accountability, loaded once per task. A role does nothing by itself. |
 | Agent | A running model instance that executes instructions. |

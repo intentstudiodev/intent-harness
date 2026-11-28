@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9 — not released yet
+
+- **A Release module.** The line of modules ended at QA; now there is a step that takes a built version to the people it is for. A release is not a version of the knowledge: many can go out while one version is in progress. Say "let's plan the next release", "we're releasing this", "are we ready?", "release it" or "it's out, now what?". A light role (`release/release-manager.md`) and three short skills: `plan-release`, `go-live`, `after-release`.
+  - **Sized.** A small release reads a ten-line checklist and nothing else; an update plans only what changed; a first or major release gets the full plan and a ready check by fresh eyes (`critique/release.md`).
+  - **Made from the product.** The plan is built from the knowledge (the Software Architecture, the promises the cards make to people) and a handful of topic files, never from a general list; the owner is asked only what the owner alone knows.
+  - **Evidence, and the owner's yes.** Every item names who does it, how it is checked and what was seen; a step that was not run is `not verified`. The undo is named before anything goes out, and tried where it can be; every step that leaves the folder or cannot be undone waits for a yes.
+  - **One file per release** in the project: `sandbox/releases/<date>-<name>.md`.
+- **Library: a Release shelf** (`library/areas/release/`): going live and undoing it, search and share previews, email to a list, announcing a release, versions and changelog, legal pages. Each says what is usually left out at small size.
+
 ## 1.8 — 2026-11-15
 
 After lab test 4 (2026-11-15: two fresh installs, three products, six chats):

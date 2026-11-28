@@ -16,7 +16,8 @@ A module is a box with one job, and a folder: `<module>/` holds its role, its sk
 | Plan | specs, reports | `sandbox/plans/` | tech-lead | build-plan | may go stale |
 | Build | one task; a feature for a spec tool | what came back: `sandbox/reports/`, `sandbox/packs/`, `sandbox/pipelines.md`, changes to the knowledge | developer | develop, connect-pipeline, hand-to-pipeline, follow-pipeline | `build/connector.md`; the work itself happens in your coding agent or spec tool |
 | QA | a built piece and its spec | `sandbox/reports/`: passed, failed, condition questioned | qa | test-cases | `qa/connector.md`; `qa/checklist.md` |
-| Critique | any written work | findings with reasons, as a list to accept or reject | critic | — | `checklists/critique-*.md`, `critique/tiers.md`; optional after any step |
+| Release | a built and tested version; what the product is (the knowledge) | `sandbox/releases/<date>-<name>.md`: the plan, each step's result, what went out; questions into their cards. A small release: one line in `sandbox/notes/` | release-manager | plan-release, go-live, after-release | `release/checklist.md`; `release/release.md` (template); `release/connector.md`; `critique/release.md` (the ready check); `library/areas/release/` |
+| Critique | any written work | findings with reasons, as a list to accept or reject | critic | — | `critique/<kind>.md` (checklists), `critique/tiers.md`; optional after any step |
 | Self-improvement | how you work, what went badly | `tweaks/`, `sandbox/tweaks.md`, `sandbox/improvement-notes.md` | product-owner | retro, review (weekly, tweakable), share-note | `core/anonymise.mjs`, `tweaks/review-record.md` |
 | Philosophy | — | — | — | — | `philosophy/`: the sixteen lines; the full text of the always-on rules; the why line |
 | Core | — | — | — | — | `ENTRY.md`, `core/`: terms, cold start, connectors mechanism, config, setup-record and sandbox README templates, state, verify, index, anonymise, sandbox (archive) |

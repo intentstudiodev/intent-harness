@@ -127,3 +127,12 @@ areas/practices/security-basics.md | Security basics | the product stores accoun
 areas/practices/theming-dark-mode.md | Theming and dark mode | the product offers a dark appearance, follows the system's light or dark setting, lets customers brand it, or supports several visual themes
 areas/practices/trust-dark-patterns.md | Trust and dark patterns | the product asks people to pay, subscribe, share data, consent, stay, invite others or make choices the business cares about
 areas/practices/user-research.md | User research | the team is deciding what to build, checking whether a design works, or trying to understand why people behave as the numbers show
+
+## Area knowledge · release
+
+areas/release/announcing.md | Announcing a release | people outside the team should learn that something is out (a first public release, a new audience, or an update worth telling) through posts, communities, a list or direct messages
+areas/release/email-to-a-list.md | Email to a list | the release involves writing to people who left an email address to hear from the product (a waitlist or early-access list, a welcome, progress updates, an invitation or launch email, a promised reward)
+areas/release/going-live.md | Going live and undoing it | something built moves from a copy (staging, a dry run, a test install) to the live one that real people use: a website, a service or API, a package or an app; most of all the first time
+areas/release/legal-pages.md | Legal pages | the release puts something in front of the public that collects anything from people (an email, an account, a payment, visit statistics), sells something, or publishes code or content others may reuse
+areas/release/search-and-share-previews.md | Search and share previews | the release puts pages in public (a site, docs, a public repository or package page) that people are meant to find through search or AI search, or whose links will be shared
+areas/release/versions-and-changelog.md | Versions and changelog | the release is of something that goes out more than once, and above all something other people install or build on (a package, a library, a command-line tool, an API, an app, an open format)

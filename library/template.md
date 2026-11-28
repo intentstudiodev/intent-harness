@@ -1,6 +1,6 @@
 ---
 kind: library
-shelf: domain | platform | architecture | design-system | pattern | part | practice
+shelf: domain | platform | architecture | design-system | pattern | part | practice | release
 group: model | sector
 name: <Name as people say it>
 fits when: <one line: the signal that this file applies>
@@ -17,7 +17,7 @@ checked: <YYYY-MM>
 
 ## Usual shape
 
-### <Roles · Journeys · Screens · Rules — for a domain; Anatomy · Conventions — for an area>
+### <Roles · Journeys · Screens · Rules — for a domain; Anatomy · Conventions — for an area; the release shelf adds: Usually left out at small size, as `- <item> · <when it starts to matter>`>
 - <item> · often · <why it is usually there>
 - <item> · sometimes · <when it shows up>
 

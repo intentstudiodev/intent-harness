@@ -57,6 +57,11 @@ The request decides the use case. When two fit, ask with one sentence.
 | wants to move from one spec tool to another | Switch spec tool | `build/connect-pipeline.md` (Switch) · `build/follow-pipeline.md` · `build/hand-to-pipeline.md` |
 | wants a spec tool disconnected, or the state script says our block is missing from it | Disconnect or repair a spec tool | `build/connect-pipeline.md` (Disconnect, Repair) |
 | reports a bug or a failed test | Fix | `spec/tech-lead.md` · `spec/make-spec.md` (fix template) |
+| wants to plan a release (the next one, a first one, an update), or to release something that has no release file yet ("let's launch") | Release | `release/release-manager.md` · `release/plan-release.md` · `library/use-library.md` (shelf Release) · `open-questions/ask-questions.md` · `product-owner/checkpoint.md` |
+| asks whether a release is ready | Ready check | `critique/critic.md` · `critique/tiers.md` · `critique/release.md` |
+| says "release it", "ship it", "go live", with a release file in `sandbox/releases/` (none yet and not small: Release first) | Go live | `release/release-manager.md` · `release/go-live.md` · `release/connector.md` |
+| says it is out, or asks what comes after a release | After release | `release/release-manager.md` · `release/after-release.md` · `knowledge/versions.md` · `product-owner/checkpoint.md` |
+| says something broke after a release | Undo | `release/release-manager.md` · `release/go-live.md` (step 6, the stop rule: the undo first) · then Fix |
 | asks whether the knowledge can be trusted | Validate | format `check` · `knowledge/source-check.md` · `critique/critic.md` |
 | starts the next version | Next version | `knowledge/versions.md` · `knowledge/change-impact.md` (a large batch of new material: `knowledge/start-project.md` again, in the new version) |
 | says "let's do that parked one" | Unpark an idea | `knowledge/change-impact.md` · `product-owner/checkpoint.md` |
@@ -73,10 +78,10 @@ Every route ends with: the next step suggested; `sandbox/where-we-stopped.md` re
 
 <!-- index:start -->
 ```
-CHANGELOG.md | Changelog | After lab test 4 (2026-11-15: two fresh installs, three products, six chats):
+CHANGELOG.md | Changelog | - **A Release module.** The line of modules ended at QA; now there is a step that takes a built version to the
 CODE_OF_CONDUCT.md | Contributor Covenant Code of Conduct | We as members, contributors, and leaders pledge to make participation in our
 CONTRIBUTING.md | Contributing | Thanks for looking. The Intent Harness is made by one person, in the open. You don't need to be a developer to
-README.md | Intent Harness | ```bash
+README.md | Intent Harness | [![npm](https://img.shields.io/npm/v/intent-harness)](https://www.npmjs.com/package/intent-harness) [![downloa
 SECURITY.md | Security | Found a security problem, for example in the installer or the harness's scripts? Please don't open a public is
 bin/intent-harness.mjs | Installs the Intent Harness and the Intent Format into the folder you run it in, and wires that folder to them.
 build/connect-pipeline.md | Connect, add, switch, disconnect or repair a spec tool (Spec Kit, Kiro, BMAD, OpenSpec, or any coding agent). Puts one short marked block wh
@@ -106,6 +111,7 @@ critique/critic.md | role critic | runs as sub-agent
 critique/design.md | Critique: a design | kind: checklist
 critique/harness.md | Critique: the harness itself (feeds improvement notes) | kind: checklist
 critique/plan.md | Critique: a plan (also QA's test cases) | kind: checklist
+critique/release.md | Critique: a release (the ready check) | kind: checklist
 critique/research.md | Critique: research | kind: checklist
 critique/spec.md | Critique: a spec | kind: checklist
 critique/tiers.md | Critique tiers | kind: checklist
@@ -145,6 +151,13 @@ qa/checklist.md | QA checklist | kind: checklist
 qa/connector.md | Connector: QA | kind: connector
 qa/qa.md | role qa | runs as sub-agent
 qa/test-cases.md | Test cases from the acceptance conditions, each checked against the why; tests beyond them from the edge cases.
+release/after-release.md | What follows a release: the first checks on the live one, telling people, a look at what the release was for once the time the plan named ha
+release/checklist.md | Release checklist | kind: checklist
+release/connector.md | Connector: release manager | kind: connector
+release/go-live.md | The release itself, from a release file: the undo said first, a last pass on a test copy, then one step at a time with the owner's yes befor
+release/plan-release.md | Plans a release of anything (a site, a service, an app, a package): the next one, a first one or an update. Names its size, reads what the p
+release/release-manager.md | role release-manager | runs as either
+release/release.md | Release: <name> | kind: template
 research/interview.md | A few questions at a time; asks only what the user alone knows; "unknown" is kept as such.
 research/map-existing.md | A running product — code that runs, people using it — and no cards yet. Reverse-engineer with purpose ours, plus four rules: nothing invente
 research/read-input.md | Reads an input that states intent (a brief, a doc, a spec, feedback, data), then compares it with the KB. Intake is step 1.

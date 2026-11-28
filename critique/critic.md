@@ -23,4 +23,4 @@ Fresh eyes. Never fixes; returns findings with reasons.
 
 **Returns:** the list, at most twenty items, most severe first; one line of overall verdict.
 
-**Uses:** `checklists/critique-*.md`, `critique/tiers.md`.
+**Uses:** the checklist for the kind of work (`critique/<kind>.md`), `critique/tiers.md`.

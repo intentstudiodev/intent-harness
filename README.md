@@ -93,8 +93,8 @@ A walk: a brief in `inputs/` → twelve cards and five questions → a tester's 
 | `<module>/<name>.md` | one procedure each |
 | `spec/templates/` | spec templates (default, extendable), why line, retro, report, setup record, config |
 | `critique/` | critique checklists per kind, QA, tiers |
-| `<module>/connector.md` | designer, developer, QA: cases → outside skills |
-| `library/` | short, sourced notes: `domains/` (what a product is; a product has several) and `areas/` (Area knowledge: platforms, design systems, patterns, parts, practices). A lens, never a rulebook; `index.md` lists them |
+| `<module>/connector.md` | designer, developer, QA, release manager: cases → outside skills |
+| `library/` | short, sourced notes: `domains/` (what a product is; a product has several) and `areas/` (Area knowledge: platforms, design systems, patterns, parts, practices, release). A lens, never a rulebook; `index.md` lists them |
 | `tweaks/` | yours; empty when shipped; survives upgrades; holds `config.md`, `setup-record.md` (proof of cold start, once per install), `connectors.md` |
 | `bin/` | the installer behind `npx intent-harness init` |
 | `.github/` | issue forms: something went wrong, idea, improvement note, library file, tweak |
