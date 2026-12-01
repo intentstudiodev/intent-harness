@@ -1,6 +1,5 @@
 .DS_Store
 node_modules/
 .intent/
-# yours after install: config and setup record; only the README ships
-tweaks/*
-!tweaks/README.md
+# before 2.0 the owner's settings lived here; `update` moves them to Intent-Harness/Tweaks/ (core/migrations/)
+/tweaks/

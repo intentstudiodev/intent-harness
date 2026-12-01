@@ -22,12 +22,12 @@
 | Script | Code, no model; the same result every time. `core/*.mjs`, or the format's tools. |
 | Always-on rule | A rule that applies without being invoked. In `ENTRY.md` and in role files. |
 | Checklist, template | Files a skill checks against or fills. `critique/`, `spec/templates/`. |
-| Connector | A file per role that reaches outside skills and harnesses for the how-to. `<module>/connector.md`. |
+| Extensions | Outside skills and tools the harness recommends for a job. One file per role lists them by case: `<module>/extensions.md`; yours: `Tweaks/extensions.md`. Not a *connector*: that is a link from your AI app's account to a service such as email. |
 | Output | What a module produces. Always in the project. |
 | Checkpoint | The moment talk becomes writing: the pending batch is shown, the user chooses per item. |
-| Tweak | One plain sentence that adjusts a default. Personal (`tweaks/`), or the project's (`sandbox/tweaks.md`). Never touches the philosophy or the format. |
+| Tweak | One plain sentence that adjusts a default. Personal (`Tweaks/`), or the project's (`sandbox/tweaks.md`). Never touches the philosophy or the format. |
 | Improvement note | A finding for the harness maintainer. Local in `sandbox/improvement-notes.md`; shared only anonymised and confirmed. |
-| Setup record | Proof that Harness cold start ran for this install: `tweaks/setup-record.md`, in the harness, once per install. |
+| Setup record | Proof that Harness cold start ran for this install: `Tweaks/setup-record.md`, beside the harness, once per install. |
 | Open list | What is still unknown, guessed or undecided in the KB: `intent-format open` generates it from `—`, `[assumed]`, `[likely]` and Open decisions. Never kept by hand. |
 | Ask marker | `[ask: …]` inside a card's sentence: a question for the owner. `intent-format open` lists them; the harness keeps no question list of its own. `· later <date>` when the owner said later (due again after two days); "unknown" leaves it as it is. |
 | Marks on knowledge | `fixed` (decided), `guidance` (default), `as found` (read backwards from an existing product, not yet confirmed). |
@@ -41,8 +41,10 @@ Lowercase kebab-case. One file per skill: `<module>/<name>.md`. `.md` for anythi
 <your folder>/                  where `npx …intent-harness init` ran; README.md says what is where
   AGENTS.md  CLAUDE.md          the pointer, relative: read Intent-Harness/Harness/ENTRY.md first
   Intent-Harness/
-    Harness/  Format/           the harness and the format for this folder; tweaks/ in Harness is yours
+    Harness/  Format/           the harness and the format for this folder; replaced by updates
+    Tweaks/                     yours: settings, your extensions, templates and library notes; an update never replaces it
     Factory-Settings/           the harness exactly as installed; core/verify.mjs compares and restores
+    Backups/                    made by `update` before it changes anything; `undo` reads the latest
   Projects/                     every project of this folder, one or many
   booking-example-service/      the knowledge project (Projects/<name>/)
   booking-elsewhere/pointer.md  a project the owner keeps elsewhere: `- kb: <folder>`

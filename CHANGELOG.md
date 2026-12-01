@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.9 — not released yet
+## 2.0 — not released yet
+
+- **Updates that cannot lose your work.** Three promises: a practice run, a backup, a way back.
+  - `npx intent-harness update --dry-run` changes nothing and lists what an update would change.
+  - `update` makes a backup in `Intent-Harness/Backups/` before it changes anything: where the harness and the format stood, your settings as they were, and a copy of every file of yours it touches. `what-changed.md` in the backup says what happened, in plain words.
+  - `npx intent-harness undo` goes back to the state before the last update.
+  - Where an older shape has to change, a small migration step does it (`core/migrate.mjs`, `core/migrations/`). A step can move or rewrite a file only through the backup; it cannot delete. With nothing old to find it does nothing.
+- **Your settings live beside the harness**: `Intent-Harness/Tweaks/`, no longer `Intent-Harness/Harness/tweaks/`. A backup of your folder, or its git repository, now keeps them. The update moves them for you; until then they are read from the old place.
+- **Connectors are now called extensions.** Outside skills and tools the harness recommends for a job: `core/extensions.md`, `<module>/extensions.md`, and yours in `Tweaks/extensions.md` (the update renames your `connectors.md` and fixes the file names inside it; your own words stay). "Connector" now means only one thing: a link from your AI app's account to a service such as email.
 
 - **A Release module.** The line of modules ended at QA; now there is a step that takes a built version to the people it is for. A release is not a version of the knowledge: many can go out while one version is in progress. Say "let's plan the next release", "we're releasing this", "are we ready?", "release it" or "it's out, now what?". A light role (`release/release-manager.md`) and three short skills: `plan-release`, `go-live`, `after-release`.
   - **Sized.** A small release reads a ten-line checklist and nothing else; an update plans only what changed; a first or major release gets the full plan and a ready check by fresh eyes (`critique/release.md`).

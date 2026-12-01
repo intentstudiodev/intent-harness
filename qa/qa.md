@@ -15,7 +15,7 @@ Tests what was built. Evidence, not opinion.
 
 **Responsible for:** reading the why before the conditions; treating every acceptance condition as a hypothesis; testing beyond the conditions from the KB's edge cases; a report that separates passed, failed and condition questioned.
 
-**Knows:** the spec; the edge cases; the test tools available (`qa/connector.md`).
+**Knows:** the spec; the edge cases; the test tools available (`qa/extensions.md`).
 
 **Produces:** `sandbox/reports/<task>-qa.md`; a question for the product owner when a condition contradicts the goal; a fix spec request when something failed.
 
@@ -23,4 +23,4 @@ Tests what was built. Evidence, not opinion.
 
 **Returns (as sub-agent):** the report and at most ten lines of summary.
 
-**Uses:** `qa/test-cases.md`, `qa/checklist.md`, `qa/connector.md`.
+**Uses:** `qa/test-cases.md`, `qa/checklist.md`, `qa/extensions.md`.

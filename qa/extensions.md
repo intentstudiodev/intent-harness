@@ -1,7 +1,7 @@
 ---
-kind: connector
+kind: extensions
 ---
-# Connector: QA
+# Extensions: QA
 
 ## Cases → defaults
 
@@ -21,4 +21,4 @@ kind: connector
 Hand over: the test cases with their evidence requirements. Expect back: results with evidence (logs, screenshots, exit codes). The role writes the QA report.
 
 ## The user's own
-In `tweaks/connectors.md`, written at Harness cold start (this shipped file is never edited): found skills, kept in place, and per-case overrides.
+In `Tweaks/extensions.md`, written at Harness cold start (this shipped file is never edited): found skills, kept in place, and per-case overrides.

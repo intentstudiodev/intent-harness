@@ -1,9 +1,9 @@
 ---
-kind: connector
+kind: extensions
 ---
-# Connector: designer
+# Extensions: designer
 
-How this role uses connectors: see `core/connectors.md`. Our role holds judgment (KB and spec in, design index out, what to push back on); outside skills hold the how-to. None is required.
+How this role uses extensions: see `core/extensions.md`. Our role holds judgment (KB and spec in, design index out, what to push back on); outside skills hold the how-to. None is required.
 
 ## Cases → defaults
 
@@ -32,7 +32,7 @@ How this role uses connectors: see `core/connectors.md`. Our role holds judgment
 Hand over: the brief, the library map, the KB slice (screen, shell, rules), the designs index entry to fill. Expect back: files or links, plus one paragraph "what I decided and why". The role writes `sandbox/designs.md` and the proposed changes; the skill never writes to the KB.
 
 ## The user's own
-In `tweaks/connectors.md`, written at Harness cold start (this shipped file is never edited): found skills, kept in place, and per-case overrides.
+In `Tweaks/extensions.md`, written at Harness cold start (this shipped file is never edited): found skills, kept in place, and per-case overrides.
 
 ## When nothing fits
 Work from the role file and the brief alone. Or ask whether to search the web; a new entry only with a yes.

@@ -32,7 +32,7 @@ Every file is built from the same parts in the same order (`template.md`). A fil
 
 ## Learning while you work
 
-- **Yours.** Something learned in a project that would help in the next one ("in clinics, the front desk books for patients") → offer: "Shall I remember this for future projects?" On yes: one line, dated, in `tweaks/library/<the same path>.md`. It is read beside the shipped file and wins where they disagree. Upgrades never touch it.
+- **Yours.** Something learned in a project that would help in the next one ("in clinics, the front desk books for patients") → offer: "Shall I remember this for future projects?" On yes: one line, dated, in `Tweaks/library/<the same path>.md`. It is read beside the shipped file and wins where they disagree. Upgrades never touch it.
 - **Everyone's.** A shipped file that was wrong, thin or out of date → an improvement note tagged `library: <path>` (`self-improvement/retro.md`). `share-note` anonymises it and, on your yes, opens an issue under your own login. Nothing is sent on its own.
 - **Fresh.** A file whose `checked` is more than a year old, used with web access: read its Go deeper sources again before leaning on it, and note what changed as a library note.
 

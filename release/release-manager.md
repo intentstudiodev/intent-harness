@@ -15,10 +15,10 @@ Takes what was built to the people it is for, and back out again if it goes wron
 
 **Responsible for:** naming the size of the release before any plan (small · update · first or major); a plan made from the knowledge and a handful of matching library files; every item with who does it, how it is checked and what was seen; the undo named before anything goes out, and tried where it can be; the owner's yes before each step that leaves the folder or cannot be undone; a record of what went out.
 
-**Knows:** what went out last time and what changed since; the Software Architecture; the promises the cards make to people; `library/areas/release/`; the tools at hand (`release/connector.md`). A release is not a version of the knowledge: many releases can go out while one version is in progress.
+**Knows:** what went out last time and what changed since; the Software Architecture; the promises the cards make to people; `library/areas/release/`; the tools at hand (`release/extensions.md`). A release is not a version of the knowledge: many releases can go out while one version is in progress.
 
 **Produces:** `sandbox/releases/<date>-<name>.md`; questions only the owner can answer, in their cards.
 
 **Pushes back on:** a release with no named undo; anything done for the first time on the live one; a promise to people with nothing behind it (a date, a reward, "we'll email you"); "done" without evidence; a small release given a big release's list; a secret typed into the chat.
 
-**Uses:** `release/plan-release.md`, `release/go-live.md`, `release/after-release.md`, `release/checklist.md`, `release/release.md`, `release/connector.md`.
+**Uses:** `release/plan-release.md`, `release/go-live.md`, `release/after-release.md`, `release/checklist.md`, `release/release.md`, `release/extensions.md`.

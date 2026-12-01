@@ -10,7 +10,7 @@ A spec tool reads two things: a context it always loads, and the input for one f
 ## Two ways to work, both allowed at once
 
 - **Lead.** The harness is the way in: it hands the tool one feature at a time (`hand-to-pipeline`) and reads the result back.
-- **Follow.** The owner works straight in the tool ("let's plan with BMAD") and barely talks to the harness. The harness is the gate once: is the tool installed (no → its link, licence and install line from `build/connector.md`; the owner installs), connect, tell the one command to run next (below), then step back. It keeps an eye: at every hello or pick up the state script says when the tool wrote something new, and "catch up from <tool>" reads it back (`follow-pipeline`).
+- **Follow.** The owner works straight in the tool ("let's plan with BMAD") and barely talks to the harness. The harness is the gate once: is the tool installed (no → its link, licence and install line from `build/extensions.md`; the owner installs), connect, tell the one command to run next (below), then step back. It keeps an eye: at every hello or pick up the state script says when the tool wrote something new, and "catch up from <tool>" reads it back (`follow-pipeline`).
 
 ## Connect
 

@@ -45,6 +45,9 @@ const ex = (p) => fs.existsSync(path.join(root, p));
 const ls = (p) => { try { return fs.readdirSync(path.join(root, p)).filter(n => !n.startsWith('.')); } catch { return []; } };
 const read = (p) => { try { return fs.readFileSync(path.join(root, p), 'utf8'); } catch { return ''; } };
 const hread = (p) => { try { return fs.readFileSync(path.join(harness, p), 'utf8'); } catch { return ''; } };
+// The owner's settings: Tweaks/ beside the harness. Before 2.0 they were inside it (Harness/tweaks/); still read there until `update` moves them.
+const tweaksDirs = [path.join(tools, 'Tweaks'), path.join(harness, 'tweaks')];
+const tread = (p) => { for (const d of tweaksDirs) { try { return fs.readFileSync(path.join(d, p), 'utf8'); } catch {} } return ''; };
 const files = (p) => ls(p).filter(n => { try { return fs.statSync(path.join(root, p, n)).isFile(); } catch { return false; } });
 
 if (!fs.existsSync(root)) { console.error('no such folder: ' + root); process.exit(2); }
@@ -121,7 +124,7 @@ for (const row of ((read('sandbox/pipelines.md').split(/^## /m).find(t => t.star
   let block = false; try { block = fs.readFileSync(path.join(dir, file), 'utf8').includes('<!-- intent-harness:start -->'); } catch {}
   pipelines.push({ tool, code, mode, lastRead, found, changed, file, block });
 }
-// the harness: set up in this install? (once per install, proof in tweaks/)
+// the harness: set up in this install? (once per install, proof in Tweaks/)
 // Found: signals in the folder the chat was opened in, so the setup widgets can guess (knowledge/project-setup.md). Local files only.
 const found = (() => {
   const at = (p) => path.join(opened, p);
@@ -177,7 +180,7 @@ const found = (() => {
 // The format's tool: one command for every step, found here once instead of guessed (ENTRY.md, First, always).
 // The config's `format-tool:` line wins when it names a file that exists; then the Format folder beside the harness.
 const formatTool = (() => {
-  const conf = ((hread('tweaks/config.md').match(/^-\s*format-tool:\s*([^#\n]+)/m) || [])[1] || '').trim().replace(/^node\s+/, '').replace(/^["'`]|["'`]$/g, '');
+  const conf = ((tread('config.md').match(/^-\s*format-tool:\s*([^#\n]+)/m) || [])[1] || '').trim().replace(/^node\s+/, '').replace(/^["'`]|["'`]$/g, '');
   const tries = [conf && /[\\/]|\.mjs$/.test(conf) ? path.resolve(harness, untilde(conf)) : null, ...['Format', 'intent-format'].map(d => path.join(tools, d, 'kit', 'cli', 'intent-format.mjs'))].filter(Boolean);
   const hit = tries.find(p => fs.existsSync(p));
   if (!hit) return 'intent-format';
@@ -185,8 +188,10 @@ const formatTool = (() => {
   return /\s/.test(shown) ? `node "${shown}"` : `node ${shown}`;
 })();
 
-const setupText = hread('tweaks/setup-record.md');
+const setupText = tread('setup-record.md');
 const setup = !!setupText;
+const settings = (() => { const d = tweaksDirs.find(x => fs.existsSync(path.join(x, 'setup-record.md'))) || tweaksDirs[0]; const rel = path.relative(process.cwd(), d); return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : d; })();
+const oldSettings = !fs.existsSync(path.join(tweaksDirs[0], 'setup-record.md')) && fs.existsSync(path.join(tweaksDirs[1], 'setup-record.md'));
 const drift = [];
 for (const m of setupText.matchAll(/^\s*[-*]\s*found:\s*`?(.+?)`?\s*(?:—|$)/gm)) { // the path runs up to " — "; spaces are part of it
   const p = m[1].trim();
@@ -196,12 +201,12 @@ for (const m of setupText.matchAll(/^\s*[-*]\s*found:\s*`?(.+?)`?\s*(?:—|$)/gm
 }
 
 // the route: one use case, its files from ENTRY.md's table
-// Improvement review (self-improvement/review.md): due when the period in tweaks/config.md has passed since the last review and there is something to read.
+// Improvement review (self-improvement/review.md): due when the period in Tweaks/config.md has passed since the last review and there is something to read.
 const review = (() => {
-  const every = ((hread('tweaks/config.md').match(/^-\s*improvement review:\s*(\w+)/m) || [, 'weekly'])[1]).toLowerCase();
+  const every = ((tread('config.md').match(/^-\s*improvement review:\s*(\w+)/m) || [, 'weekly'])[1]).toLowerCase();
   if (every === 'off') return null;
   const days = every === 'monthly' ? 30 : 7;
-  const record = hread('tweaks/review-record.md');
+  const record = tread('review-record.md');
   const dates = [...record.matchAll(/^(\d{4}-\d{2}-\d{2})/gm)].map(m => m[1]).sort();
   const since = dates.length ? dates[dates.length - 1] : ((setupText.match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || null);
   if (!since) return null;
@@ -219,7 +224,7 @@ for (const row of entry.split('\n')) {
   routes.set(m[2], [...m[3].matchAll(/`([^`]+\.md)`/g)].map(x => x[1]));
 }
 let useCase, why, format = null;
-if (!setup) { useCase = 'Harness cold start'; why = 'no tweaks/setup-record.md in the harness (once per install; say "skip" to run on defaults). First message a task: no Welcome; steps 2–6 of core/cold-start.md quietly, answer it, then the one-line offer (ENTRY, cold-start row)'; }
+if (!setup) { useCase = 'Harness cold start'; why = 'no Tweaks/setup-record.md beside the harness (once per install; say "skip" to run on defaults). First message a task: no Welcome; steps 2–6 of core/cold-start.md quietly, answer it, then the one-line offer (ENTRY, cold-start row)'; }
 else if (menu) { useCase = 'Choose a project'; why = `${projects.length} project(s) in ${path.relative(intent, projectsDir) || 'Projects'}/ and none in this folder — the project menu (core/welcome.md), unless the first message already names one`; }
 else if (!versions.length) { useCase = 'Start a project'; why = 'no project yet — the welcome, then where the product stands (core/welcome.md); the new project goes to Projects/<name>/ (elsewhere only where the owner names it, with Projects/<name>/pointer.md)'; format = 'intent-format next <project>'; }
 else if (cardsNow <= 1 || (proposal && !report)) { useCase = startFor(lifecycle); why = (cardsNow <= 1 ? 'the KB holds no cards beyond the project card' : 'the format\'s cold start is under way (proposal/ exists, report.md does not)') + (lifecycle === '—' ? '; the project card has no status yet — the hello asks where the product stands' : ` · project status ${lifecycle}`); format = useCase === 'Start a project' ? 'intent-format next ' + root : null; }
@@ -232,7 +237,7 @@ const out = {
   project: root, opened: linked ? opened : undefined, projects: projects.map(({ touched, ...p }) => p), kb, format: { inputs, uncited, proposal, report, kickoff }, open: { asks: asksOpen, asksLater, asksDue, openDecisions },
   sandbox: nb ? { working: true, ideas, research, specs, plans, reports, notes: notes.length, tweaks, unsentImprovementNotes: unsent } : null,
   pipelines, found, review,
-  harness: { setupRecord: setup, drift },
+  harness: { setupRecord: setup, drift, settings },
   useCase, why, readNext, then: format ? `${format}  (the format's steps; intent-format next keeps the place)` : null, workingNotes: working, formatTool,
 };
 if (json) { console.log(JSON.stringify(out, null, 2)); process.exit(0); }
@@ -251,7 +256,8 @@ if (versions.length) line('Open in the KB', `questions to the owner ${asksOpen}$
 line('Sandbox (working)', nb ? `ideas ${ideas} open · notes ${notes.length} · research ${research} · specs ${specs} · plans ${plans} · reports ${reports}` : 'none');
 line('Project tweaks', tweaks ? 'yes' : 'no');
 if (unsent) line('Improvement notes', `${unsent} unsent`);
-line('Harness set up', setup ? 'yes (tweaks/setup-record.md)' : 'no');
+line('Harness set up', setup ? 'yes (Tweaks/setup-record.md)' : 'no');
+line('Your settings', settings + (oldSettings ? '   (the place used before 2.0; `npx intent-harness update` moves them beside the harness)' : '   (written `Tweaks/` everywhere)'));
 line('Format tool', formatTool + '   (written `intent-format` everywhere; use this command)');
 if (drift.length) line('Drift', 'missing: ' + drift.join(', '));
 for (const p of pipelines) line('Spec tool', !p.found ? `${p.tool}: code folder not found (${p.code})`

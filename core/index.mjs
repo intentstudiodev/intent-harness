@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const walk = (dir, base = dir, out = []) => { for (const n of fs.readdirSync(dir).sort()) { if (n.startsWith('.') || n === 'tweaks' || n === 'examples' || n === 'node_modules') continue; if (path.relative(base, path.join(dir, n)).match(/^library\/(domains|areas)$/)) continue; const p = path.join(dir, n); if (fs.statSync(p).isDirectory()) walk(p, base, out); else if (/\.(md|mjs|yml)$/.test(n)) out.push(path.relative(base, p)); } return out; };
+const walk = (dir, base = dir, out = []) => { for (const n of fs.readdirSync(dir).sort()) { if (n.startsWith('.') || n === 'tweaks' || n === 'examples' || n === 'node_modules') continue; if (path.relative(base, path.join(dir, n)).match(/^(library\/(domains|areas)|core\/migrations)$/)) continue; const p = path.join(dir, n); if (fs.statSync(p).isDirectory()) walk(p, base, out); else if (/\.(md|mjs|yml)$/.test(n)) out.push(path.relative(base, p)); } return out; };
 const first = (p) => {
   const s = fs.readFileSync(path.join(root, p), 'utf8');
   const fm = s.match(/^---\n([\s\S]*?)\n---/); if (fm) { const d = fm[1].match(/^description:\s*(.+)$/m); if (d) return d[1].trim(); const t = fm[1].match(/^(template|role):\s*(.+)$/m); const sc = fm[1].match(/^(scope|runs as):\s*(.+)$/m); if (t) return `${t[1]} ${t[2].trim()}` + (sc ? ` | ${sc[1]} ${sc[2].trim()}` : ""); }

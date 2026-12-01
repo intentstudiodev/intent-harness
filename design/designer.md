@@ -21,4 +21,4 @@ Knows what a place is for and what matters, from the KB and the spec. Decides ho
 
 **Pushes back on:** a design that breaks a rule; a "must have" missing; a new component where the library has one; an order being fixed that no screen states.
 
-**Uses:** `design/design-brief.md`, `design/library-map.md`, `design/design.md`, `design/connector.md`.
+**Uses:** `design/design-brief.md`, `design/library-map.md`, `design/design.md`, `design/extensions.md`.

@@ -1,7 +1,7 @@
 ---
-kind: connector
+kind: extensions
 ---
-# Connector: release manager
+# Extensions: release manager
 
 ## Cases → defaults
 
@@ -13,7 +13,7 @@ kind: connector
 | speed and accessibility check | web-quality-skills | the browser's own audit (Lighthouse) |
 | emails to write: welcome, update, invitation | emails (marketingskills) | email-sequence (knowledge-work-plugins) |
 | the announcement: where, in what order | launch (marketingskills) | `library/areas/release/announcing.md` |
-| a text in the owner's own voice | the designer's text cases (`design/connector.md`) | — |
+| a text in the owner's own voice | the designer's text cases (`design/extensions.md`) | — |
 | told when it breaks | an uptime monitor the owner signs up for | the hosting provider's alerts |
 | the ready check | Critique (ours), `critique/release.md` | — |
 
@@ -29,4 +29,4 @@ kind: connector
 Hand over: the release file's items for the case, the Software Architecture slice, the cards that hold the promise or the text, and the size of the release. Expect back: findings or drafts with evidence (a command's output, an address, a screenshot) and one paragraph "what I decided and why". The outside skill never deploys, publishes, sends or posts; the role takes each such step to the owner. Results land in the release file, never in the KB.
 
 ## The user's own
-In `tweaks/connectors.md`, written at Harness cold start (this shipped file is never edited): found skills, kept in place, and per-case overrides.
+In `Tweaks/extensions.md`, written at Harness cold start (this shipped file is never edited): found skills, kept in place, and per-case overrides.

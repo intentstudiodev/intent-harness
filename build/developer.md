@@ -2,7 +2,7 @@
 kind: role
 role: developer
 runs as: either
-default: direct (main agent) for a strictly developer task; otherwise a sub-agent, or the user's own coding agent through build/connector.md
+default: direct (main agent) for a strictly developer task; otherwise a sub-agent, or the user's own coding agent through build/extensions.md
 size limit: one task
 writes to: sandbox/reports/; proposals of changes to the knowledge (through checkpoint); never the KB directly
 model: strong
@@ -21,4 +21,4 @@ Builds one task from a spec, against the why chain. The code lives where the use
 
 **Pushes back on:** a spec that cannot be built as written; an acceptance condition that contradicts the task's why; a why that is missing where it decides the build.
 
-**Uses:** `build/develop.md`, `build/connector.md`, `build/report.md`.
+**Uses:** `build/develop.md`, `build/extensions.md`, `build/report.md`.

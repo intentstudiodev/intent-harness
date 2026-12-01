@@ -1,7 +1,7 @@
 ---
-kind: connector
+kind: extensions
 ---
-# Connector: developer
+# Extensions: developer
 
 Our role holds judgment (the why chain, the product-scale paragraph, the report); the build itself runs in the user's tools. None is required.
 
@@ -38,7 +38,7 @@ Every connection and every handed feature is one row in the project's `sandbox/p
 Hand over: the spec (or the task block of it), the product-scale paragraph, the cards `develop` loaded, what is fixed vs guidance. Expect back: the code in the repository, and one paragraph "what I did differently and why" for the report. The outside harness owns its own files in the repository; ours stay in `sandbox/`.
 
 ## The user's own
-In `tweaks/connectors.md`, written at Harness cold start (this shipped file is never edited): found skills, kept in place, and per-case overrides.
+In `Tweaks/extensions.md`, written at Harness cold start (this shipped file is never edited): found skills, kept in place, and per-case overrides.
 
 ## When nothing fits
 `develop` with the main agent, directly.

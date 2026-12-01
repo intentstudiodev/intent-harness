@@ -32,8 +32,8 @@ The knowledge sits in the middle. Each tool gets a slice in the shape it already
 |---|---|---|
 | Your coding agent (Claude Code, Codex, Cursor …) | the whole harness | `npx intent-harness init` writes the one line into your project's `AGENTS.md` |
 | A spec tool (Spec Kit, Kiro, BMAD, OpenSpec) | a short block where it always reads; a feature pack per feature, made from the cards with every WHY | *connect a spec tool* writes the block between markers (removable); hand it features one by one, or work straight in the tool and let the harness catch up: its progress, tech, decisions and open points come back as cards on your yes |
-| A design tool or skill | a design brief from the cards | the designer's connector (`design/connector.md`) |
-| A test tool or skill | the rules and flows to check | the QA connector (`qa/connector.md`) |
+| A design tool or skill | a design brief from the cards | the designer's extensions (`design/extensions.md`) |
+| A test tool or skill | the rules and flows to check | the QA extensions (`qa/extensions.md`) |
 | Tickets, chat logs, old docs, code | nothing: they are read | drop them in `inputs/`; the agent sorts them into cards |
 | An indexer, search or graph tool | the folder, as any markdown | nothing to do; the cards stay the truth, the index never stands in front of them |
 
@@ -59,6 +59,7 @@ Not a dev pipeline, not a spec generator, not a wiki. It is the memory the other
    ├── Intent-Harness
    │   ├── Harness
    │   ├── Format
+   │   ├── Tweaks
    │   └── Factory-Settings
    └── Projects
    ```
@@ -66,14 +67,16 @@ Not a dev pipeline, not a spec generator, not a wiki. It is the memory the other
    | Name | What it holds | Who changes it |
    |---|---|---|
    | `AGENTS.md`, `CLAUDE.md` | two lines: read `Intent-Harness/Harness/ENTRY.md` first; if it is missing, offer to install | the installer, once |
-   | `Intent-Harness/Harness` | the harness | updates; your own changes go in its `tweaks/` |
+   | `Intent-Harness/Harness` | the harness | updates |
+   | `Intent-Harness/Tweaks` | your settings: config, the setup record, your extensions, templates and library notes | you, with your agent; an update never replaces it |
    | `Intent-Harness/Format` | the Intent Format and its tool | updates |
    | `Intent-Harness/Factory-Settings` | the harness exactly as installed, to compare and restore | updates only |
+   | `Intent-Harness/Backups` | appears at the first update: what was there before it, so `undo` can go back | updates only; delete old ones when you like |
    | `Projects` | each product's knowledge, one folder per product, as many as you like | you, with your agent |
 
    The pointer uses a relative path, so the folder still works after a copy, a move or a teammate's `git clone`. It never overwrites a file of yours. Needs Node 18 or newer and git.
 2. Say hello, in the same chat or a new one opened in that folder. The first time, it welcomes you and asks where your product stands: a new idea, in development, or running (or a short tour first). Later, it shows the projects in this folder and where each one stopped.
-3. Update any time, in that folder: `npx intent-harness update`. Your tweaks and projects are kept; the factory settings follow the new version. If a shipped file was changed by hand, the update stops and names it: keep the change as a tweak, then run `update --discard`. Each project's files carry the format version they were written in; the harness never writes into a project of another version, and offers `intent-format migrate` for an older one.
+3. Update any time, in that folder: `npx intent-harness update`. Your settings and projects are kept; the factory settings follow the new version. Before it changes anything it makes a backup in `Intent-Harness/Backups/`, and it deletes nothing. A practice run first: `npx intent-harness update --dry-run` changes nothing and lists what would change. Something off afterwards: `npx intent-harness undo` goes back to the state before the last update. If a shipped file was changed by hand, the update stops and names it: keep the change as a tweak, then run `update --discard`. Each project's files carry the format version they were written in; the harness never writes into a project of another version, and offers `intent-format migrate` for an older one.
 
 Two folders are two independent installs, each with its own version, settings and projects. Installed in your code repository, the knowledge travels with the code; installed elsewhere, each project remembers where its code lives.
 
@@ -88,19 +91,18 @@ A walk: a brief in `inputs/` → twelve cards and five questions → a tester's 
 | `ENTRY.md` | Routes, always-on rules, the index. The one file always read. |
 | `philosophy/philosophy.md` | Sixteen statements with their test and practice. Tweaks never change them. |
 | `modules.md` | The map: module → roles, skills, what it gives. |
-| `core/` | terms, cold start, the welcome and the project menu (`welcome.md`), the welcome tour (`tour.md`), connectors mechanism, config and setup-record templates, scripts: `state` (the one "read next"), `architecture` (the Software Architecture diagram), `verify`, `index`, `anonymise`, `sandbox` (archive) |
+| `core/` | terms, cold start, the welcome and the project menu (`welcome.md`), the welcome tour (`tour.md`), extensions mechanism, config, setup-record and settings-README templates, scripts: `state` (the one "read next"), `architecture` (the Software Architecture diagram), `verify`, `index`, `anonymise`, `sandbox` (archive) |
 | `<module>/<role>.md` | one file per role, each with the header `runs as · default · size limit · writes to · on load` |
 | `<module>/<name>.md` | one procedure each |
 | `spec/templates/` | spec templates (default, extendable), why line, retro, report, setup record, config |
 | `critique/` | critique checklists per kind, QA, tiers |
-| `<module>/connector.md` | designer, developer, QA, release manager: cases → outside skills |
+| `<module>/extensions.md` | designer, developer, QA, release manager: cases → outside skills |
 | `library/` | short, sourced notes: `domains/` (what a product is; a product has several) and `areas/` (Area knowledge: platforms, design systems, patterns, parts, practices, release). A lens, never a rulebook; `index.md` lists them |
-| `tweaks/` | yours; empty when shipped; survives upgrades; holds `config.md`, `setup-record.md` (proof of cold start, once per install), `connectors.md` |
 | `bin/` | the installer behind `npx intent-harness init` |
 | `.github/` | issue forms: something went wrong, idea, improvement note, library file, tweak |
 
 ## Versions
 
-`VERSION` holds the harness version; `CHANGELOG.md` the changes. Upgrading = replacing every file except `tweaks/`; `core/verify.mjs` compares with the factory settings and shows what you had adjusted. Projects carry their own tweaks in `sandbox/tweaks.md`.
+`VERSION` holds the harness version; `CHANGELOG.md` the changes. Upgrading replaces the harness's files and never your settings in `Intent-Harness/Tweaks/`; where an older shape has to change (a file renamed or moved), a small migration step does it through the backup (`core/migrate.mjs`, `core/migrations/`). `core/verify.mjs` compares with the factory settings and shows what you had adjusted. Projects carry their own tweaks in `sandbox/tweaks.md`.
 
 MIT licence. How to help: [`CONTRIBUTING.md`](CONTRIBUTING.md). Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
