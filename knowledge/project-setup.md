@@ -80,11 +80,11 @@ New idea: *Connects to* (checkboxes) in place of *Tech*: three outside services 
 
 ### ⑤ Architecture (header *Architecture*)
 
-In development and Running, after reading. What was found, to confirm, at the C4 container level (`knowledge/software-architecture.md`); each option names where it was found. Tick what is right; Other for what is missing or wrong. More than four in a tab → group them ("Web app and admin console, both Next.js").
+In development and Running, after reading. What was found, to confirm, at the C4 container level (`knowledge/software-architecture.md`); each option names where it was found. Tick what is right; Other for what is missing or wrong. More than four in a tab → group them ("Web app and admin console, both Next.js"). Name each option by what a person does with it, the technical name after it: *the command you run to install (the installer)*, *the files your assistant reads (the harness folder)*. A product without screens (a tool, a library, a service) has no apps to tick: its first tab is headed *What you use*. The line above the widget says why it is asked: *I found these parts. Tick the ones that are right, so the map starts from what is really there.*
 
 | Tab | Kind | Options |
 |---|---|---|
-| Apps | checkboxes | the apps and surfaces found (web app, mobile app, admin, public site, partner API) |
+| Apps (without screens: *What you use*) | checkboxes | the apps and surfaces found (web app, mobile app, admin, public site, partner API); without screens, what people run, call or read (a command, an API, a folder of files) |
 | Services and data | checkboxes | backends, jobs, databases and storage found |
 | Outside services | checkboxes | integrations found (payments, email, sign-in, maps, AI models …) |
 | Hosting | checkboxes | where it runs and in which regions, as found |

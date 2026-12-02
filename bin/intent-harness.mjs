@@ -5,6 +5,7 @@
 //   npx intent-harness update --dry-run   a practice run: lists what an update would change, and changes nothing
 //   npx intent-harness undo      go back to the state before the last update (from Intent-Harness/Backups/)
 //   npx intent-harness where     print the paths and versions of the install in this folder
+//   npx intent-harness hook      Claude Code only: after a long chat is squeezed into a summary, re-read where work stopped by itself (hook --off takes it out)
 // Options: --dir <path> (default: the current folder) · --discard (update even though shipped files were changed by hand: they go back as shipped)
 // No dependencies. Needs Node 18 or newer and git. Never overwrites a file of yours, never deletes one.
 //
@@ -15,6 +16,7 @@
 //     Harness/                 the harness
 //     Format/                  the Intent Format and its tool (Format/kit/cli/intent-format.mjs)
 //     Tweaks/                  your settings; an update never replaces them
+//     Improvements/            your improvement notes, from every project, one file per note; an update never replaces them
 //     Backups/                 made by an update before it changes anything; `undo` reads the latest
 //     Factory-Settings/        the harness exactly as installed; never edited; core/verify.mjs compares against it and restores from it
 //   Projects/                  one folder per product, as many as you like
@@ -62,8 +64,8 @@ const factorySettings = () => {
   }
 };
 
-if (!['init', 'update', 'undo', 'where', 'help'].includes(cmd)) { say('usage: intent-harness [init|update|undo|where] [--dir <path>] [--dry-run]'); process.exit(2); }
-if (cmd === 'help') { say(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 9).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
+if (!['init', 'update', 'undo', 'where', 'hook', 'help'].includes(cmd)) { say('usage: intent-harness [init|update|undo|where|hook] [--dir <path>] [--dry-run]'); process.exit(2); }
+if (cmd === 'help') { say(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 10).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
 if (cmd === 'where') {
   if (!fs.existsSync(TOOLS)) { say(`No Intent Harness in ${tilde(ROOT)}. Install here: npx intent-harness init`); process.exit(1); }
   for (const r of REPOS) say(`${r.title.padEnd(17)} ${version(path.join(TOOLS, r.name)).padEnd(6)} ${tilde(path.join(TOOLS, r.name))}`);
@@ -71,6 +73,38 @@ if (cmd === 'where') {
   say(`${'Your settings'.padEnd(24)} ${tilde(path.join(TOOLS, fs.existsSync(path.join(TOOLS, 'Tweaks')) ? 'Tweaks' : 'Harness/tweaks'))}`);
   say(`${'Projects'.padEnd(24)} ${tilde(path.join(ROOT, 'Projects'))}`);
   const last = backups().pop(); if (last) say(`${'Last backup'.padEnd(24)} ${tilde(path.join(TOOLS, 'Backups', last))}   (go back: npx intent-harness undo)`);
+  process.exit(0);
+}
+// Claude Code squeezes a long chat into a summary, and the harness's rules go with it. One entry in this folder's
+// .claude/settings.json makes it run the state script by itself right after. Written only when asked for; a copy of
+// the file as it was is kept; `hook --off` takes the entry out again. Nothing else in the file is touched.
+const HOOK = 'node "${CLAUDE_PROJECT_DIR}"/Intent-Harness/Harness/core/state.mjs "${CLAUDE_PROJECT_DIR}" --squeezed';
+const hookFile = path.join(ROOT, '.claude', 'settings.json');
+const hasHook = (s) => (s?.hooks?.SessionStart || []).some((e) => (e.hooks || []).some((h) => h.command === HOOK));
+const hookSet = () => { try { return hasHook(JSON.parse(fs.readFileSync(hookFile, 'utf8'))); } catch { return false; } };
+if (cmd === 'hook') {
+  if (!fs.existsSync(TOOLS)) { say(`✗ No Intent Harness in ${tilde(ROOT)}. Install it here first: npx intent-harness init`); process.exit(1); }
+  const off = args.includes('--off'), there = fs.existsSync(hookFile);
+  let s = {};
+  if (there) { try { s = JSON.parse(fs.readFileSync(hookFile, 'utf8')); } catch { say(`✗ ${tilde(hookFile)} is not valid JSON, so it was left as it is. Nothing was changed.`); process.exit(1); } }
+  if (hasHook(s) === !off) { say(off ? 'The hook is not there. Nothing was changed.' : 'The hook is already there. Nothing was changed.'); process.exit(0); }
+  if (there) {
+    const d = new Date(), two = (n) => String(n).padStart(2, '0');
+    const kept = path.join(TOOLS, 'Backups', `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}-hook`, 'before', '.claude', 'settings.json');
+    fs.mkdirSync(path.dirname(kept), { recursive: true }); fs.copyFileSync(hookFile, kept);
+    say(`· ${tilde(hookFile)} as it was is kept in ${tilde(kept)}`);
+  }
+  if (off) {
+    s.hooks.SessionStart = s.hooks.SessionStart.map((e) => ({ ...e, hooks: (e.hooks || []).filter((h) => h.command !== HOOK) })).filter((e) => e.hooks.length);
+    if (!s.hooks.SessionStart.length) delete s.hooks.SessionStart;
+    if (!Object.keys(s.hooks).length) delete s.hooks;
+  } else {
+    s.hooks = s.hooks || {};
+    s.hooks.SessionStart = [...(s.hooks.SessionStart || []), { matcher: 'compact', hooks: [{ type: 'command', command: HOOK }] }];
+  }
+  fs.mkdirSync(path.dirname(hookFile), { recursive: true });
+  fs.writeFileSync(hookFile, JSON.stringify(s, null, 2) + '\n');
+  say(off ? `✓ The hook is out of ${tilde(hookFile)}.` : `✓ Added to ${tilde(hookFile)}: after Claude Code squeezes a long chat into a summary, it re-reads where work stopped by itself.\n  It works in chats opened in this folder. Take it out: npx intent-harness hook --off`);
   process.exit(0);
 }
 if (ROOT === ME) { say('✗ Not in your home folder. Make a folder for your product work (or open your code folder), and run this there.'); process.exit(2); }
@@ -200,7 +234,7 @@ const wireFolder = (here) => {
 if (cmd === 'init' || (fs.existsSync(path.join(ROOT, 'AGENTS.md')) && OLDLINE.test(fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8')))) wireFolder(ROOT);
 // projects already here point at this install too (their AGENTS.md is written by the format, the pointer added by the harness)
 for (const p of fs.readdirSync(path.join(ROOT, 'Projects'))) { const d = path.join(ROOT, 'Projects', p); if (fs.existsSync(path.join(d, 'AGENTS.md'))) wireFolder(d); }
-const table = `| Folder | What it holds | Who changes it |\n|---|---|---|\n| \`Projects/\` | each product's knowledge, one folder per product | you, with your agent |\n| \`Intent-Harness/Harness/\` | the Intent Harness | updates |\n| \`Intent-Harness/Tweaks/\` | your settings | you, with your agent; an update never replaces them |\n| \`Intent-Harness/Format/\` | the Intent Format and its tool | updates |\n| \`Intent-Harness/Factory-Settings/\` | the harness exactly as installed, to compare and restore | updates only |\n\nOpen this folder in your coding agent and say hello.\nUpdate: \`npx intent-harness update\` (run it here). A practice run first: add \`--dry-run\`. Go back: \`npx intent-harness undo\`.\n`;
+const table = `| Folder | What it holds | Who changes it |\n|---|---|---|\n| \`Projects/\` | each product's knowledge, one folder per product | you, with your agent |\n| \`Intent-Harness/Harness/\` | the Intent Harness | updates |\n| \`Intent-Harness/Tweaks/\` | your settings | you, with your agent; an update never replaces them |\n| \`Intent-Harness/Improvements/\` | your notes on what the harness should do better, from every project | you, with your agent; an update never replaces them |\n| \`Intent-Harness/Format/\` | the Intent Format and its tool | updates |\n| \`Intent-Harness/Factory-Settings/\` | the harness exactly as installed, to compare and restore | updates only |\n\nOpen this folder in your coding agent and say hello.\nUpdate: \`npx intent-harness update\` (run it here). A practice run first: add \`--dry-run\`. Go back: \`npx intent-harness undo\`.\n`;
 const readme = path.join(ROOT, 'README.md');
 if (!fs.existsSync(readme)) fs.writeFileSync(readme, `# Product knowledge\n\nKept by the Intent Harness.\n\n${table}`);
 fs.writeFileSync(path.join(TOOLS, 'README.md'), `# Intent Harness\n\nInstalled here by \`npx intent-harness init\`.\n\n${table}`);
@@ -219,4 +253,4 @@ ${old ? `\n  An older install is in ${tilde(OLD_HOME)} and stays as it is.${oldP
 Next: open this folder in your coding agent and say hello.
 ${cmd === 'init' ? `
 (For the agent that ran this: to start in this same chat, read ${tilde(path.join(ROOT, ENTRY))} now and follow it; the greeting is core/welcome.md.)` : ''}
-${['update.json', 'changes.json'].some((n) => fs.existsSync(path.join(backup, n))) ? `\nBefore this update, a backup was made: ${tilde(backup)}. Go back: npx intent-harness undo\n` : ''}Details: npx intent-harness where`);
+${['update.json', 'changes.json'].some((n) => fs.existsSync(path.join(backup, n))) ? `\nBefore this update, a backup was made: ${tilde(backup)}. Go back: npx intent-harness undo\n` : ''}${hookSet() ? '' : 'Using Claude Code? `npx intent-harness hook` makes it re-read where work stopped by itself after a long chat is squeezed into a summary.\n'}Details: npx intent-harness where`);

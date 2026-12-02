@@ -62,6 +62,9 @@ const ctx = {
     for (const p of born.keys()) if (p.startsWith(abs(dir) + path.sep) && !out.includes(show(p))) out.push(show(p));
     return out.sort();
   },
+  // the folders inside a folder, by name; and when a file was last changed
+  folders(dir) { try { return fs.readdirSync(abs(dir)).filter((n) => !n.startsWith('.') && fs.statSync(path.join(abs(dir), n)).isDirectory()).sort(); } catch { return []; } },
+  changed(p) { try { return fs.statSync(abs(p)).mtime; } catch { return new Date(); } },
   // move a file. Never over another one: when both exist, both stay and the owner is told.
   move(from, to) {
     if (!exists(from)) return false;

@@ -21,7 +21,7 @@ The spec tool starts from what we know, with every WHY, instead of a one-line pr
 
 A tool that cannot read outside its folder (an editor workspace): copy the pack into the code folder as `intent-pack-<feature>.md` for the run, and delete it after.
 
-4. **Record it**: a Handed row (feature, tool, pack, date, where the tool writes once known, *with the tool*). Rewrite `sandbox/where-we-stopped.md`.
+4. **Record it**: a Handed row (feature, tool, pack, date, where the tool writes once known, *with the tool*). Add a `waiting` line to the trail, the feature as its topic (`core/welcome.md`, Where we stopped).
 5. **Read it back** when the tool is done, the owner says the spec is ready, or the state script says the tool wrote something: `build/follow-pipeline.md`.
 
 **Never.** Write into the tool's files. Hand a feature to a second tool while the first still has it. Hand over a pack whose cards changed since it was made: make it again.

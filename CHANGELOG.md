@@ -7,6 +7,18 @@
   - `update` makes a backup in `Intent-Harness/Backups/` before it changes anything: where the harness and the format stood, your settings as they were, and a copy of every file of yours it touches. `what-changed.md` in the backup says what happened, in plain words.
   - `npx intent-harness undo` goes back to the state before the last update.
   - Where an older shape has to change, a small migration step does it (`core/migrate.mjs`, `core/migrations/`). A step can move or rewrite a file only through the backup; it cannot delete. With nothing old to find it does nothing.
+- **Where we stopped is a trail.** A chat never knows it is being left, so nothing waits for "the end" any more.
+  - `sandbox/where-we-stopped.md` gets one short line at each moment: work started, a yes, waiting, done. Lines are added by `core/where-we-stopped.mjs`, never rewritten, so two chats cannot overwrite each other.
+  - A line can carry topics (`#checkout-page`). A topic stays open until it is done or dropped, and opening a project lists what is open.
+  - Opening a project also shows the files changed after the last line: the sign of a chat left mid-work.
+  - The file stays short for years: old lines move to `sandbox/archive/where-we-stopped/`, by month. Nothing is deleted.
+  - The update turns your old three-line notes into the first line of the trail; a long one is kept whole in the archive.
+  - A message for another project is one line in that project's trail. It shows there as an open topic until it is answered. There is no inbox to keep.
+- **Claude Code re-reads by itself.** A long chat gets squeezed into a summary, and the harness's rules go with it. `npx intent-harness hook` adds one entry to the folder's `.claude/settings.json`, so the state script runs right after. Only when you ask for it; `hook --off` takes it out; the file as it was is kept in `Backups/`.
+- **Improvement notes in one folder**: `Intent-Harness/Improvements/`, beside your settings, one file per note, from every project. The update moves each project's `sandbox/improvement-notes.md` there, whole; until then it is still counted where it is.
+- **A checkpoint can save to git, and only its own project.** In a folder that is a git repository the first checkpoint asks once (`save to git` in `Tweaks/config.md`). On yes, each checkpoint commits its project's folder and nothing else, so another chat's unfinished work is never swept in. It never pushes.
+- **Extensions first.** Asked for an outside skill or tool, the harness reads its own lists before any search.
+- **Smaller.** The setup's Architecture widget names each part by what a person does with it, and works for a product without screens. Research of ours that you accepted is copied into `inputs/`, so a card can cite it.
 - **Your settings live beside the harness**: `Intent-Harness/Tweaks/`, no longer `Intent-Harness/Harness/tweaks/`. A backup of your folder, or its git repository, now keeps them. The update moves them for you; until then they are read from the old place.
 - **Connectors are now called extensions.** Outside skills and tools the harness recommends for a job: `core/extensions.md`, `<module>/extensions.md`, and yours in `Tweaks/extensions.md` (the update renames your `connectors.md` and fixes the file names inside it; your own words stay). "Connector" now means only one thing: a link from your AI app's account to a service such as email.
 

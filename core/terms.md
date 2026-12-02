@@ -5,7 +5,7 @@
 | Harness | This folder: instructions and scripts that teach an agent to keep product knowledge. Never holds project content. |
 | Project | One folder per product: the KB, the inputs and the Sandbox. Usable without the harness. |
 | KB (Intent KB) | The product's knowledge in the Intent Format: one card per user type, feature, screen, flow, rule, decision… in versions (`V1.0/`, `V1.1/`). |
-| Sandbox | The project's working memory: research, ideas, specs, plans, designs index, reports, notes, tweaks, improvement notes. Not knowledge, not a source of truth; append-only; archived, never deleted. A folder, not one file. Holds neither hand-overs (`inputs/`) nor questions (in the cards). |
+| Sandbox | The project's working memory: research, ideas, specs, plans, designs index, reports, notes, tweaks. Not knowledge, not a source of truth; append-only; archived, never deleted. A folder, not one file. Holds neither hand-overs (`inputs/`) nor questions (in the cards). |
 | Evidence (`inputs/`) | The format's folder at the project root: the files cards cite with a `Source` link. Never deleted. A file gets there by being cited, nowhere else. |
 | Inputs (`inputs/`) | Everything the user hands over, as given, with one header line; the format's folder for evidence. A card cites a file with a Source link. Never moved or deleted. |
 | Format (Intent Format) | How knowledge is written and its tools: `intent-format new`, `regen`, `check`, `open`, `next`, `frame`, `branch`, `migrate`. Installed once; not part of the harness. Its cold start (`intent-format next`) is the procedure Start a project wraps. |
@@ -26,7 +26,7 @@
 | Output | What a module produces. Always in the project. |
 | Checkpoint | The moment talk becomes writing: the pending batch is shown, the user chooses per item. |
 | Tweak | One plain sentence that adjusts a default. Personal (`Tweaks/`), or the project's (`sandbox/tweaks.md`). Never touches the philosophy or the format. |
-| Improvement note | A finding for the harness maintainer. Local in `sandbox/improvement-notes.md`; shared only anonymised and confirmed. |
+| Improvement note | A finding for the harness maintainer. Local in `Improvements/`, one folder beside the harness for every project, one file per note; shared only anonymised and confirmed. |
 | Setup record | Proof that Harness cold start ran for this install: `Tweaks/setup-record.md`, beside the harness, once per install. |
 | Open list | What is still unknown, guessed or undecided in the KB: `intent-format open` generates it from `—`, `[assumed]`, `[likely]` and Open decisions. Never kept by hand. |
 | Ask marker | `[ask: …]` inside a card's sentence: a question for the owner. `intent-format open` lists them; the harness keeps no question list of its own. `· later <date>` when the owner said later (due again after two days); "unknown" leaves it as it is. |
@@ -43,6 +43,7 @@ Lowercase kebab-case. One file per skill: `<module>/<name>.md`. `.md` for anythi
   Intent-Harness/
     Harness/  Format/           the harness and the format for this folder; replaced by updates
     Tweaks/                     yours: settings, your extensions, templates and library notes; an update never replaces it
+    Improvements/               yours: notes on what the harness should do better, from every project, one file per note
     Factory-Settings/           the harness exactly as installed; core/verify.mjs compares and restores
     Backups/                    made by `update` before it changes anything; `undo` reads the latest
   Projects/                     every project of this folder, one or many
@@ -54,9 +55,9 @@ Lowercase kebab-case. One file per skill: `<module>/<name>.md`. `.md` for anythi
     V1.0/                       the KB (the format decides what is inside; decisions are cards here)
     sandbox/                    working memory, not knowledge (README.md says so)
       research/  specs/  plans/  reports/  notes/  templates/
-      ideas.md  designs.md  tweaks.md  improvement-notes.md
+      ideas.md  designs.md  tweaks.md
       archive/<name>/<yyyy-mm>.md   what is finished; read, never edited
-      where-we-stopped.md       last · next · code: three lines, rewritten at the end of every use case
+      where-we-stopped.md       the trail: one line added per moment (started · step · waiting · done), with topics; old lines move to archive/where-we-stopped/
 <anywhere>/booking-app/         the product's own folder: the code repository, design exports, prototypes; any structure; the harness never writes here except the pointer in its AGENTS.md (on the owner's yes)
 ```
 

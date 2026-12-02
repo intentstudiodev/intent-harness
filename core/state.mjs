@@ -4,12 +4,17 @@
 // The one "read next": it takes the route from ENTRY.md's table and hands the format's steps to intent-format next. Never writes.
 // <folder> is the folder the chat is in: a project, the Intent folder (the projects menu), or a product's own folder
 // (its code), which leads to its project through `code:` in sandbox/where-we-stopped.md.
+// It also says where work stopped: the last line of the trail, the open topics, and what changed after that line.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { summary, OLD_DAYS } from './where-we-stopped.mjs';
 
 const harness = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const json = process.argv.includes('--json');
+// --squeezed: run by the hook `npx intent-harness hook` writes for Claude Code, right after a chat's memory was squeezed into a summary
+if (process.argv.includes('--squeezed') && !json) console.log(`This chat's memory was just squeezed into a summary, and the harness's rules went with it. Before going on: read ${path.join(harness, 'ENTRY.md')} again; then run this script on the project you were working in, and say where it stopped and what is next.\n`);
 const opened = path.resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || '.');
 const HOME = process.env.HOME || '';
 const untilde = (p) => p.startsWith('~') ? path.join(HOME, p.slice(1)) : p;
@@ -20,11 +25,8 @@ const tools = path.resolve(harness, '..');
 const intent = path.basename(tools) === 'Intent-Harness' ? path.dirname(tools) : tools, projectsDir = path.join(intent, 'Projects');
 const isDir = (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
 const kbVersions = (dir) => { try { return fs.readdirSync(dir).filter(n => /^V\d+(\.\d+)*(-[a-z0-9-]+)?$/.test(n) && isDir(path.join(dir, n))).sort(); } catch { return []; } };
-const stopOf = (dir) => {
-  let text = ''; try { text = fs.readFileSync(path.join(dir, 'sandbox', 'where-we-stopped.md'), 'utf8'); } catch {}
-  const get = (k) => (text.match(new RegExp(`^\\s*[-*]\\s*${k}:\\s*(.+)$`, 'm')) || [, null])[1]?.trim() || null;
-  return { last: get('last'), next: get('next'), code: get('code') };
-};
+// where work stopped: the trail in sandbox/where-we-stopped.md (core/where-we-stopped.mjs), or the three lines used before 2.0
+const stopOf = (dir) => { const s = summary(dir); return { last: s.last, next: s.next, code: s.code }; };
 // A project kept somewhere else (the owner named the place) still has its entry here: Projects/<name>/pointer.md
 // with one line `- kb: <folder>`. The menu, the review and a code folder's `code:` all follow it.
 const pointerOf = (dir) => { try { const m = fs.readFileSync(path.join(dir, 'pointer.md'), 'utf8').match(/^\s*[-*]?\s*kb:\s*(.+)$/m); return m ? path.resolve(dir, untilde(m[1].trim().replace(/^`|`$/g, ''))) : null; } catch { return null; } };
@@ -95,8 +97,39 @@ const ideas = openLines(read('sandbox/ideas.md'), 'I');
 const notes = files('sandbox/notes').filter(f => f.endsWith('.md')).sort();
 const research = files('sandbox/research').length, specs = files('sandbox/specs').length, plans = files('sandbox/plans').length, reports = files('sandbox/reports').length;
 const tweaks = ex('sandbox/tweaks.md');
+// Improvement notes: Improvements/ beside the harness, one file per note, from every project. Before 2.0 they were lines in each
+// project's sandbox/improvement-notes.md; `update` moves those files there, and until then they are still counted where they are.
+const noteLines = (text, closed) => (text.match(closed ? /^\s*[-*]\s+(?!.*\[(sent|closed))/gm : /^\s*[-*]\s+(?!.*\[sent)/gm) || []).length;
+const improvements = (() => { const d = path.join(tools, 'Improvements'); try { return fs.readdirSync(d).filter(n => n.endsWith('.md')).map(n => fs.readFileSync(path.join(d, n), 'utf8')).join('\n'); } catch { return ''; } })();
 const improvement = read('sandbox/improvement-notes.md');
-const unsent = (improvement.match(/^\s*[-*]\s+(?!.*\[sent)/gm) || []).length;
+const unsentOld = noteLines(improvement), unsent = noteLines(improvements) + unsentOld;
+// Where we stopped: the trail, and what the folders themselves say happened after its last line.
+// A chat never knows it is being left; files changed after the last line are how the next one finds out.
+const stopped = summary(root);
+const after = (() => {
+  if (!stopped.at) return [];
+  const since = stopped.at + 120000, out = [], own = path.join('sandbox', 'where-we-stopped.md'), arch = path.join('sandbox', 'archive', 'where-we-stopped');
+  const walk = (rel, depth = 0) => {
+    if (depth > 5 || out.length >= 200) return;
+    for (const n of ls(rel)) {
+      const p = path.join(rel, n); if (p === own || p === arch) continue;
+      let st; try { st = fs.statSync(path.join(root, p)); } catch { continue; }
+      if (st.isDirectory()) walk(p, depth + 1); else if (st.mtimeMs > since) out.push(p);
+    }
+  };
+  for (const d of [...versions, 'inputs', 'proposal', 'sandbox']) walk(d);
+  try { if (fs.statSync(path.join(root, 'report.md')).mtimeMs > since) out.push('report.md'); } catch {}
+  return out;
+})();
+// the product's code, when the project names it and it is a git repository: commits and unsaved files after the last line
+const codeAfter = (() => {
+  if (!stopped.at || !stopped.code) return null;
+  const dir = codeDir(stopped.code);
+  const git = (...a) => { try { return execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8', timeout: 4000, stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; } };
+  const commits = git('rev-list', '--count', `--since=${new Date(stopped.at).toISOString()}`, 'HEAD'); if (commits === null) return null;
+  const dirty = git('status', '--porcelain');
+  return { commits: +commits, uncommitted: dirty ? dirty.split('\n').length : 0, code: stopped.code };
+})();
 // spec tools connected to this project (sandbox/pipelines.md, build/connect-pipeline.md): files they wrote since the last
 // read-back, by modification time only, depth-limited; and whether our marked block is still in their always-read file
 const WATCH = { 'spec kit': ['specs'], kiro: ['.kiro/specs', '.kiro/steering'], bmad: ['_bmad-output'], openspec: ['openspec/changes', 'openspec/specs'] };
@@ -211,10 +244,10 @@ const review = (() => {
   const since = dates.length ? dates[dates.length - 1] : ((setupText.match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || null);
   if (!since) return null;
   const age = Math.floor((Date.now() - Date.parse(since + 'T00:00:00')) / 86400000);
-  let notes = 0, fromProjects = 0;
-  for (const p of projects) { const t = (() => { try { return fs.readFileSync(path.join(p.folder, 'sandbox', 'improvement-notes.md'), 'utf8'); } catch { return ''; } })(); const n = (t.match(/^\s*[-*]\s+(?!.*\[(sent|closed))/gm) || []).length; if (n) { notes += n; fromProjects++; } }
-  if (!projects.some(p => path.resolve(p.folder) === path.resolve(root))) { const n = (improvement.match(/^\s*[-*]\s+(?!.*\[(sent|closed))/gm) || []).length; if (n) { notes += n; fromProjects++; } }
-  return age >= days && notes ? { since, age, notes, projects: fromProjects } : null;
+  let notes = noteLines(improvements, true);
+  for (const p of projects) notes += noteLines((() => { try { return fs.readFileSync(path.join(p.folder, 'sandbox', 'improvement-notes.md'), 'utf8'); } catch { return ''; } })(), true);
+  if (!projects.some(p => path.resolve(p.folder) === path.resolve(root))) notes += noteLines(improvement, true);
+  return age >= days && notes ? { since, age, notes } : null;
 })();
 const entry = hread('ENTRY.md');
 const routes = new Map();
@@ -229,7 +262,7 @@ else if (menu) { useCase = 'Choose a project'; why = `${projects.length} project
 else if (!versions.length) { useCase = 'Start a project'; why = 'no project yet — the welcome, then where the product stands (core/welcome.md); the new project goes to Projects/<name>/ (elsewhere only where the owner names it, with Projects/<name>/pointer.md)'; format = 'intent-format next <project>'; }
 else if (cardsNow <= 1 || (proposal && !report)) { useCase = startFor(lifecycle); why = (cardsNow <= 1 ? 'the KB holds no cards beyond the project card' : 'the format\'s cold start is under way (proposal/ exists, report.md does not)') + (lifecycle === '—' ? '; the project card has no status yet — the hello asks where the product stands' : ` · project status ${lifecycle}`); format = useCase === 'Start a project' ? 'intent-format next ' + root : null; }
 else if (asksDue || asksOpen + openDecisions > 5) { useCase = 'Answer questions'; why = `${asksOpen} question(s) to the owner${asksDue ? `, ${asksDue} said later and due again` : ''} and ${openDecisions} open decision(s) in the KB (intent-format open lists them)`; }
-else { useCase = 'Pick up'; why = 'a KB exists; say where we stopped and what is next (sandbox/where-we-stopped.md), then ask what the user wants'; }
+else { useCase = 'Pick up'; why = 'a KB exists; say where we stopped and what is next (the lines below: the last line, the open topics, what changed after it), then ask what the user wants'; }
 const readNext = routes.get(useCase) || [];
 const working = notes.length ? 'sandbox/notes/' + notes[notes.length - 1] : null;
 
@@ -237,6 +270,7 @@ const out = {
   project: root, opened: linked ? opened : undefined, projects: projects.map(({ touched, ...p }) => p), kb, format: { inputs, uncited, proposal, report, kickoff }, open: { asks: asksOpen, asksLater, asksDue, openDecisions },
   sandbox: nb ? { working: true, ideas, research, specs, plans, reports, notes: notes.length, tweaks, unsentImprovementNotes: unsent } : null,
   pipelines, found, review,
+  stopped: { last: stopped.line || stopped.last, next: stopped.next, open: stopped.open, changedAfter: after, codeAfter, oldShape: stopped.old },
   harness: { setupRecord: setup, drift, settings },
   useCase, why, readNext, then: format ? `${format}  (the format's steps; intent-format next keeps the place)` : null, workingNotes: working, formatTool,
 };
@@ -255,7 +289,7 @@ line('Evidence', `inputs ${inputs}${uncited ? ` (${uncited} not yet cited)` : ''
 if (versions.length) line('Open in the KB', `questions to the owner ${asksOpen}${asksLater ? ` (+${asksLater} later${asksDue ? `, ${asksDue} due` : ''})` : ''} · open decisions ${openDecisions} — intent-format open lists them`);
 line('Sandbox (working)', nb ? `ideas ${ideas} open · notes ${notes.length} · research ${research} · specs ${specs} · plans ${plans} · reports ${reports}` : 'none');
 line('Project tweaks', tweaks ? 'yes' : 'no');
-if (unsent) line('Improvement notes', `${unsent} unsent`);
+if (unsent) line('Improvement notes', `${unsent} unsent, in Improvements/ beside your settings${unsentOld ? ` (${unsentOld} still in sandbox/improvement-notes.md, the place used before 2.0; \`npx intent-harness update\` moves them)` : ''}`);
 line('Harness set up', setup ? 'yes (Tweaks/setup-record.md)' : 'no');
 line('Your settings', settings + (oldSettings ? '   (the place used before 2.0; `npx intent-harness update` moves them beside the harness)' : '   (written `Tweaks/` everywhere)'));
 line('Format tool', formatTool + '   (written `intent-format` everywhere; use this command)');
@@ -264,9 +298,21 @@ for (const p of pipelines) line('Spec tool', !p.found ? `${p.tool}: code folder 
   : [p.changed ? `${p.tool} (${p.mode}) wrote ${p.changed} file(s) since ${p.lastRead || 'it was connected'} → build/follow-pipeline.md` : `${p.tool} (${p.mode}): nothing new since ${p.lastRead || 'it was connected'}`,
      p.block ? null : `our block is missing from ${p.file} → build/connect-pipeline.md (Repair)`].filter(Boolean).join(' · '));
 if (found && !kb.some(k => k.total > 1)) line('Found (setup)', [found.code.length && 'code: ' + found.code.join(', '), found.platforms.length && 'platforms: ' + found.platforms.join(', '), found.design.length && 'design: ' + found.design.join(', '), found.parts.length && 'parts: ' + found.parts.join(', '), found.arch.length && 'architecture: ' + found.arch.join(', '), found.links.length && 'links in README: ' + found.links.join(', ')].filter(Boolean).join(' · ') + ' — guesses for knowledge/project-setup.md');
-if (review) line('Improvement review', `due: ${review.notes} note(s) from ${review.projects} project(s), last review ${review.since} — offer once at a natural pause (self-improvement/review.md)`);
+if (review) line('Improvement review', `due: ${review.notes} note(s), last review ${review.since} — offer once at a natural pause (self-improvement/review.md)`);
 console.log('');
 line('Use case', `${useCase} — ${why}`);
 line('Load, in order', readNext.length ? readNext.join(' · ') : '(see the route table in ENTRY.md)');
 if (out.then) line('Then', out.then);
 if (working) line('Working notes', working + ' (sandbox: not truth)');
+if (versions.length) {
+  const rel = (p) => { const r = path.relative(process.cwd(), p) || '.', s = !r.startsWith('..') && !path.isAbsolute(r) ? r : p; return /\s/.test(s) ? `"${s}"` : s; };
+  console.log('');
+  if (stopped.line) line('Where we stopped', stopped.line);
+  else if (stopped.last || stopped.next) line('Where we stopped', `${stopped.last || '—'}${stopped.next ? ' → next: ' + stopped.next : ''}   (the shape used before 2.0; the next line added converts it, and so does \`npx intent-harness update\`)`);
+  else line('Where we stopped', stopped.old ? 'a free note from before 2.0: read sandbox/where-we-stopped.md' : 'no line yet');
+  stopped.open.slice(0, 8).forEach((o, i) => line(i ? '' : 'Open topics', `#${o.topic} · ${o.moment} · ${o.days ? o.days + ' day(s) ago' : 'today'} · ${o.text}${o.days >= OLD_DAYS ? '   ← old: ask once whether it is still on, or close it as dropped' : ''}`));
+  if (stopped.open.length > 8) line('', `and ${stopped.open.length - 8} more: node ${rel(path.join(harness, 'core', 'where-we-stopped.mjs'))} ${rel(root)}`);
+  if (after.length) line('Changed after it', `${after.length}${after.length >= 200 ? '+' : ''} file(s): ${after.slice(0, 5).join(', ')}${after.length > 5 ? ', …' : ''} — the last chat may have been left mid-work: look at them before trusting the line`);
+  if (codeAfter && (codeAfter.commits || codeAfter.uncommitted)) line('Code after it', `${codeAfter.commits} commit(s) · ${codeAfter.uncommitted} file(s) not committed (${codeAfter.code})`);
+  line('Add a line', `node ${rel(path.join(harness, 'core', 'where-we-stopped.mjs'))} ${rel(root)} <moment> "<what>" [--next "<what is next>"] [--about <topic>]   (core/welcome.md, Where we stopped)`);
+}

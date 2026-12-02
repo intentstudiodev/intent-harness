@@ -15,7 +15,7 @@ Skip for trivial work (tier XS) and after Harness cold start (its setup record i
 Each line gets a destination:
 - **harness tweak** (how this user works, across projects) → offer: "Shall I work this way from now on?" On yes: one plain sentence with date and reason in `Tweaks/<role-or-skill>.md`.
 - **project tweak** (this project's conventions) → same offer; `sandbox/tweaks.md`.
-- **improvement note** (the shipped harness should change) → append to `sandbox/improvement-notes.md`: `- <date> · harness <version> · <what happened> · <expected> · <suggestion>`. No project content in the line. Offered for sharing by `share-note` when the user opted in.
+- **improvement note** (the shipped harness should change) → a new file in `Improvements/` (beside `Tweaks/`; one folder for every project), `<date>-<few-words>.md`, holding one line: `- <date> · harness <version> · <what happened> · <expected> · <suggestion>`. No project content in the line or the name. Offered for sharing by `share-note` when the user opted in.
 - **library note** (a library file was wrong, thin or out of date, or this project taught something it lacks) → offer "Shall I remember this for future projects?" (yes: a dated line in `Tweaks/library/<path>`), and, when it would help everyone, an improvement note tagged `library: <path>`. No project content in either.
 - **nothing**.
 
