@@ -94,8 +94,8 @@ const steps = fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => /^\d+.*\.mj
 for (const n of steps) { const s = (await import(pathToFileURL(path.join(dir, n)).href)).default; step = s.title; await s.run(ctx); }
 
 // the README of the settings folder is ours: written at install, renewed at every update (it says so itself)
-const readme = path.join(here, 'tweaks-readme.md'), mine = path.join(root, tools, 'Tweaks', 'README.md');
-if (!dry && fs.existsSync(readme)) { fs.mkdirSync(path.dirname(mine), { recursive: true }); fs.copyFileSync(readme, mine); }
+const readme = path.join(here, 'tweaks-readme-template.md'), mine = path.join(root, tools, 'Tweaks', 'README.md');
+if (!dry && fs.existsSync(readme)) { fs.mkdirSync(path.dirname(mine), { recursive: true }); fs.writeFileSync(mine, fs.readFileSync(readme, 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '')); }
 
 // ---- say what happened, and leave it written in the backup
 const verb = { move: dry ? 'would move' : 'moved', write: dry ? 'would rewrite' : 'rewrote', new: dry ? 'would write' : 'wrote' };

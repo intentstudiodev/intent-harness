@@ -4,9 +4,9 @@ labels: [library]
 body:
   - type: input
     id: path
-    attributes: { label: Which file, new or existing (e.g. domains/booking.md) }
+    attributes: { label: Which file, new or existing (e.g. domains/booking-know.md) }
     validations: { required: true }
   - type: textarea
     id: content
-    attributes: { label: "What to add or correct, in the shape of library/template.md, with sources named" }
+    attributes: { label: "What to add or correct, in the shape of library/know-template.md, with sources named" }
     validations: { required: true }

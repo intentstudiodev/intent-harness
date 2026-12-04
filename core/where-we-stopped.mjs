@@ -4,7 +4,7 @@
 //   node core/where-we-stopped.mjs <project> <moment> "<what>" [--next "<what comes next>"] [--about <topic>]…   add a line
 //   node core/where-we-stopped.mjs <project>                      the last line and what is open
 //   node core/where-we-stopped.mjs <project> --about <topic>      every line about one topic, the archive included
-// Moments: started · step · waiting · done · dropped · note. Topics are free words; one line can carry several (core/welcome.md).
+// Moments: started · step · waiting · done · dropped · note. Topics are free words; one line can carry several (core/where-we-stopped-rule.md).
 // A topic is open from started until done or dropped; a note never opens one.
 // A line:  - 2026-12-01 14:30 · step · the form is built and tested → next: the payment step · #checkout-page
 // The file stays short for years: past 60 lines, all but the newest 40 move to sandbox/archive/where-we-stopped/<yyyy-mm>.md.

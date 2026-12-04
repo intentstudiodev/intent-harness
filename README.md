@@ -32,8 +32,8 @@ The knowledge sits in the middle. Each tool gets a slice in the shape it already
 |---|---|---|
 | Your coding agent (Claude Code, Codex, Cursor …) | the whole harness | `npx intent-harness init` writes the one line into your project's `AGENTS.md` |
 | A spec tool (Spec Kit, Kiro, BMAD, OpenSpec) | a short block where it always reads; a feature pack per feature, made from the cards with every WHY | *connect a spec tool* writes the block between markers (removable); hand it features one by one, or work straight in the tool and let the harness catch up: its progress, tech, decisions and open points come back as cards on your yes |
-| A design tool or skill | a design brief from the cards | the designer's extensions (`design/extensions.md`) |
-| A test tool or skill | the rules and flows to check | the QA extensions (`qa/extensions.md`) |
+| A design tool or skill | a design brief from the cards | the designer's extensions (`design/design-extensions-list.md`) |
+| A test tool or skill | the rules and flows to check | the QA extensions (`qa/qa-extensions-list.md`) |
 | Tickets, chat logs, old docs, code | nothing: they are read | drop them in `inputs/`; the agent sorts them into cards |
 | An indexer, search or graph tool | the folder, as any markdown | nothing to do; the cards stay the truth, the index never stands in front of them |
 
@@ -89,20 +89,20 @@ A walk: a brief in `inputs/` → twelve cards and five questions → a tester's 
 | Path | What |
 |---|---|
 | `ENTRY.md` | Routes, always-on rules, the index. The one file always read. |
-| `philosophy/philosophy.md` | Sixteen statements with their test and practice. Tweaks never change them. |
-| `modules.md` | The map: module → roles, skills, what it gives. |
-| `core/` | terms, cold start, the welcome and the project menu (`welcome.md`), the welcome tour (`tour.md`), extensions mechanism, config, setup-record and settings-README templates, scripts: `state` (the one "read next"), `architecture` (the Software Architecture diagram), `verify`, `index`, `anonymise`, `sandbox` (archive) |
-| `<module>/<role>.md` | one file per role, each with the header `runs as · default · size limit · writes to · on load` |
-| `<module>/<name>.md` | one procedure each |
+| `philosophy/philosophy-rule.md` | Sixteen statements with their test and practice. Tweaks never change them. |
+| `modules-index.md` | The map: module → roles, skills, what it gives. |
+| `core/` | terms, cold start, the welcome and the project menu (`welcome-template.md`), the welcome tour (`welcome-tour-template.md`), extensions mechanism, config, setup-record and settings-README templates, scripts: `state` (the one "read next"), `architecture` (the Software Architecture diagram), `verify`, `index`, `anonymise`, `sandbox` (archive) |
+| `<module>/<role>-role.md` | one file per role, each with the header `runs as · default · size limit · writes to · on load` |
+| `<module>/<name>-skill.md` | one procedure each |
 | `spec/templates/` | spec templates (default, extendable), why line, retro, report, setup record, config |
 | `critique/` | critique checklists per kind, QA, tiers |
-| `<module>/extensions.md` | designer, developer, QA, release manager: cases → outside skills |
-| `library/` | short, sourced notes: `domains/` (what a product is; a product has several) and `areas/` (Area knowledge: platforms, design systems, patterns, parts, practices, release). A lens, never a rulebook; `index.md` lists them |
+| `<module>/<module>-extensions-list.md` | designer, developer, QA, release manager: cases → outside skills |
+| `library/` | short, sourced notes: `domains/` (what a product is; a product has several) and `areas/` (Area knowledge: platforms, design systems, patterns, parts, practices, release). A lens, never a rulebook; `library-index.md` lists them |
 | `bin/` | the installer behind `npx intent-harness init` |
 | `.github/` | issue forms: something went wrong, idea, improvement note, library file, tweak |
 
 ## Versions
 
-`VERSION` holds the harness version; `CHANGELOG.md` the changes. Upgrading replaces the harness's files and never your settings in `Intent-Harness/Tweaks/`; where an older shape has to change (a file renamed or moved), a small migration step does it through the backup (`core/migrate.mjs`, `core/migrations/`). `core/verify.mjs` compares with the factory settings and shows what you had adjusted. Projects carry their own tweaks in `sandbox/tweaks.md`.
+`VERSION` holds the harness version; `HARNESS-CHANGELOG.md` the changes. Upgrading replaces the harness's files and never your settings in `Intent-Harness/Tweaks/`; where an older shape has to change (a file renamed or moved), a small migration step does it through the backup (`core/migrate.mjs`, `core/migrations/`). `core/verify.mjs` compares with the factory settings and shows what you had adjusted. Projects carry their own tweaks in `sandbox/tweaks.md`.
 
 MIT licence. How to help: [`CONTRIBUTING.md`](CONTRIBUTING.md). Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).

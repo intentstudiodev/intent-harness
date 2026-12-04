@@ -4,13 +4,14 @@ import path from 'node:path';
 export default {
   title: 'connectors are now called extensions',
   run(ctx) {
-    const file = path.join(ctx.tweaks, 'extensions.md');
+    const file = path.join(ctx.tweaks, 'my-extensions-list.md');
     ctx.move(path.join(ctx.tweaks, 'connectors.md'), file);
     if (!ctx.exists(file)) return;
     const text = ctx.read(file)
-      .replace(/(<module>|design|build|qa|release)\/connector\.md/g, '$1/extensions.md')
-      .replace(/core\/connectors\.md/g, 'core/extensions.md')
-      .replace(/tweaks\/connectors\.md/gi, 'Tweaks/extensions.md')
+      .replace(/<module>\/connector\.md/g, '<module>/<module>-extensions-list.md')
+      .replace(/(design|build|qa|release)\/connector\.md/g, '$1/$1-extensions-list.md')
+      .replace(/core\/connectors\.md/g, 'core/extensions-rule.md')
+      .replace(/tweaks\/connectors\.md/gi, 'Tweaks/my-extensions-list.md')
       .replace(/^# Connectors \(yours\)$/m, '# Extensions (yours)');
     ctx.write(file, text);
   },

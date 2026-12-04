@@ -252,5 +252,5 @@ say(`
 ${old ? `\n  An older install is in ${tilde(OLD_HOME)} and stays as it is.${oldProjects.length ? ` To work on its projects here, copy them into Projects/ (${oldProjects.join(', ')}).` : ''}\n` : ''}
 Next: open this folder in your coding agent and say hello.
 ${cmd === 'init' ? `
-(For the agent that ran this: to start in this same chat, read ${tilde(path.join(ROOT, ENTRY))} now and follow it; the greeting is core/welcome.md.)` : ''}
+(For the agent that ran this: to start in this same chat, read ${tilde(path.join(ROOT, ENTRY))} now and follow it; the greeting is core/welcome-template.md.)` : ''}
 ${['update.json', 'changes.json'].some((n) => fs.existsSync(path.join(backup, n))) ? `\nBefore this update, a backup was made: ${tilde(backup)}. Go back: npx intent-harness undo\n` : ''}${hookSet() ? '' : 'Using Claude Code? `npx intent-harness hook` makes it re-read where work stopped by itself after a long chat is squeezed into a summary.\n'}Details: npx intent-harness where`);

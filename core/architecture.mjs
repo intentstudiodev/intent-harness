@@ -31,7 +31,7 @@ const nodes = cards('backend').map(c => {
     serves: refs(section(t, '⚙ Serves')),
   };
 });
-if (!nodes.length) { console.log(`# Software Architecture: ${path.basename(root)}\n\nNo backend cards yet in ${versions[versions.length - 1]}/backend/. The map starts with the first node (knowledge/software-architecture.md).`); process.exit(0); }
+if (!nodes.length) { console.log(`# Software Architecture: ${path.basename(root)}\n\nNo backend cards yet in ${versions[versions.length - 1]}/backend/. The map starts with the first node (knowledge/software-architecture-skill.md).`); process.exit(0); }
 
 // --feature: only the nodes the feature reaches. The feature's cards (flows, screens, APIs, rules, decisions, edge
 // cases, up to three links deep) → the nodes serving its APIs or linked from those cards → the apps that call them,

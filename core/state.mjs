@@ -19,7 +19,7 @@ const opened = path.resolve(process.argv.slice(2).find(a => !a.startsWith('--'))
 const HOME = process.env.HOME || '';
 const untilde = (p) => p.startsWith('~') ? path.join(HOME, p.slice(1)) : p;
 
-// the install: <folder>/Intent-Harness/{Harness,Format,Factory-Settings} and the projects in <folder>/Projects/<name>/ (core/welcome.md, Choose a project).
+// the install: <folder>/Intent-Harness/{Harness,Format,Factory-Settings} and the projects in <folder>/Projects/<name>/ (core/welcome-template.md, Choose a project).
 // Older layouts still work: Harness/ and Format/ side by side with Projects/ beside them (~/Intent in 1.4–1.6, the lab's sandbox).
 const tools = path.resolve(harness, '..');
 const intent = path.basename(tools) === 'Intent-Harness' ? path.dirname(tools) : tools, projectsDir = path.join(intent, 'Projects');
@@ -64,7 +64,7 @@ const kb = versions.map(v => {
   return { version: v, cards, total };
 });
 const cardsNow = kb.length ? kb[kb.length - 1].total : 0;
-// the product's lifecycle on the project card decides which start applies (knowledge/start-project.md, Which start)
+// the product's lifecycle on the project card decides which start applies (knowledge/start-project-skill.md, Which start)
 const projectCard = versions.length ? read(path.join(versions[versions.length - 1], 'project.md')) : '';
 const lifecycle = (projectCard.match(/^status:\s*(.+)$/m) || [, '—'])[1].trim();
 const startFor = (l) => l === 'Live' ? 'Map what exists' : /^(In design|Approved|In build)$/.test(l) ? 'Catch up' : 'Start a project';
@@ -130,7 +130,7 @@ const codeAfter = (() => {
   const dirty = git('status', '--porcelain');
   return { commits: +commits, uncommitted: dirty ? dirty.split('\n').length : 0, code: stopped.code };
 })();
-// spec tools connected to this project (sandbox/pipelines.md, build/connect-pipeline.md): files they wrote since the last
+// spec tools connected to this project (sandbox/spec-tools.md; before 2.0 sandbox/pipelines.md, still read until `update` renames it; build/connect-spec-tool-skill.md): files they wrote since the last
 // read-back, by modification time only, depth-limited; and whether our marked block is still in their always-read file
 const WATCH = { 'spec kit': ['specs'], kiro: ['.kiro/specs', '.kiro/steering'], bmad: ['_bmad-output'], openspec: ['openspec/changes', 'openspec/specs'] };
 const sinceOf = (t) => { const m = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/.exec(t || ''); if (!m) return 0; const at = Date.parse(`${m[1]}T${m[2] ? m[2].padStart(5, '0') : '00:00'}`); return at; }; // a date without a time counts from the start of that day: report too much rather than miss a write
@@ -145,7 +145,7 @@ const newerThan = (dir, since, depth = 0, seen = { n: 0 }) => {
   return count;
 };
 const pipelines = [];
-for (const row of ((read('sandbox/pipelines.md').split(/^## /m).find(t => t.startsWith('Connections'))) || '').split('\n')) {
+for (const row of (((read('sandbox/spec-tools.md') || read('sandbox/pipelines.md')).split(/^## /m).find(t => t.startsWith('Connections'))) || '').split('\n')) {
   const c = row.split('|').slice(1, -1).map(t => t.trim());
   if (c.length < 7 || c[0] === 'Tool' || /^-+$/.test(c[0]) || !/^connected/i.test(c[6])) continue;
   // the code folder: absolute, ~/…, or relative — to the install folder (`.` = the repository the harness is installed in), else to the project
@@ -158,7 +158,7 @@ for (const row of ((read('sandbox/pipelines.md').split(/^## /m).find(t => t.star
   pipelines.push({ tool, code, mode, lastRead, found, changed, file, block });
 }
 // the harness: set up in this install? (once per install, proof in Tweaks/)
-// Found: signals in the folder the chat was opened in, so the setup widgets can guess (knowledge/project-setup.md). Local files only.
+// Found: signals in the folder the chat was opened in, so the setup widgets can guess (knowledge/project-setup-skill.md). Local files only.
 const found = (() => {
   const at = (p) => path.join(opened, p);
   const txt = (p) => { try { return fs.readFileSync(at(p), 'utf8'); } catch { return ''; } };
@@ -189,7 +189,7 @@ const found = (() => {
   if (any('stripe', '@stripe')) f.parts.push('payments (Stripe)');
   if (any('next-auth', '@auth', '@clerk', 'better-auth', '@supabase/supabase-js', 'firebase')) f.parts.push('sign-in');
   if (any('@prisma/client', 'prisma', 'drizzle-orm', 'mongoose', 'pg')) f.parts.push('database');
-  // Software Architecture (knowledge/software-architecture.md): apps, hosting, data, outside services
+  // Software Architecture (knowledge/software-architecture-skill.md): apps, hosting, data, outside services
   const sub = (d) => { try { return fs.readdirSync(at(d)).filter(n => !n.startsWith('.') && isDir(at(path.join(d, n)))); } catch { return []; } };
   for (const d of ['apps', 'services', 'packages']) { const s = sub(d); if (s.length && d !== 'packages') f.arch.push(`${d}/: ${s.slice(0, 6).join(', ')}`); }
   const hosts = { 'vercel.json': 'Vercel', 'netlify.toml': 'Netlify', 'fly.toml': 'Fly.io', 'wrangler.toml': 'Cloudflare Workers', 'wrangler.jsonc': 'Cloudflare Workers', 'wrangler.json': 'Cloudflare Workers', 'firebase.json': 'Firebase', 'render.yaml': 'Render', 'railway.json': 'Railway', 'serverless.yml': 'Serverless (AWS)', 'app.yaml': 'Google App Engine', 'Procfile': 'Heroku-style' };
@@ -229,12 +229,12 @@ const drift = [];
 for (const m of setupText.matchAll(/^\s*[-*]\s*found:\s*`?(.+?)`?\s*(?:—|$)/gm)) { // the path runs up to " — "; spaces are part of it
   const p = m[1].trim();
   if (!/^(\/|\.|~)/.test(p)) continue;
-  const abs = p.startsWith('~') ? path.join(process.env.HOME || '', p.slice(1)) : path.resolve(intent, p); // relative: to the install folder (core/setup-record.md)
+  const abs = p.startsWith('~') ? path.join(process.env.HOME || '', p.slice(1)) : path.resolve(intent, p); // relative: to the install folder (core/setup-record-template.md)
   if (!fs.existsSync(abs)) drift.push(p);
 }
 
 // the route: one use case, its files from ENTRY.md's table
-// Improvement review (self-improvement/review.md): due when the period in Tweaks/config.md has passed since the last review and there is something to read.
+// Improvement review (self-improvement/improvement-review-skill.md): due when the period in Tweaks/config.md has passed since the last review and there is something to read.
 const review = (() => {
   const every = ((tread('config.md').match(/^-\s*improvement review:\s*(\w+)/m) || [, 'weekly'])[1]).toLowerCase();
   if (every === 'off') return null;
@@ -257,13 +257,26 @@ for (const row of entry.split('\n')) {
   routes.set(m[2], [...m[3].matchAll(/`([^`]+\.md)`/g)].map(x => x[1]));
 }
 let useCase, why, format = null;
-if (!setup) { useCase = 'Harness cold start'; why = 'no Tweaks/setup-record.md beside the harness (once per install; say "skip" to run on defaults). First message a task: no Welcome; steps 2–6 of core/cold-start.md quietly, answer it, then the one-line offer (ENTRY, cold-start row)'; }
-else if (menu) { useCase = 'Choose a project'; why = `${projects.length} project(s) in ${path.relative(intent, projectsDir) || 'Projects'}/ and none in this folder — the project menu (core/welcome.md), unless the first message already names one`; }
-else if (!versions.length) { useCase = 'Start a project'; why = 'no project yet — the welcome, then where the product stands (core/welcome.md); the new project goes to Projects/<name>/ (elsewhere only where the owner names it, with Projects/<name>/pointer.md)'; format = 'intent-format next <project>'; }
+if (!setup) { useCase = 'Harness cold start'; why = 'no Tweaks/setup-record.md beside the harness (once per install; say "skip" to run on defaults). First message a task: no Welcome; steps 2–6 of core/harness-cold-start-skill.md quietly, answer it, then the one-line offer (ENTRY, cold-start row)'; }
+else if (menu) { useCase = 'Choose a project'; why = `${projects.length} project(s) in ${path.relative(intent, projectsDir) || 'Projects'}/ and none in this folder — the project menu (core/welcome-template.md), unless the first message already names one`; }
+else if (!versions.length) { useCase = 'Start a project'; why = 'no project yet — the welcome, then where the product stands (core/welcome-template.md); the new project goes to Projects/<name>/ (elsewhere only where the owner names it, with Projects/<name>/pointer.md)'; format = 'intent-format next <project>'; }
 else if (cardsNow <= 1 || (proposal && !report)) { useCase = startFor(lifecycle); why = (cardsNow <= 1 ? 'the KB holds no cards beyond the project card' : 'the format\'s cold start is under way (proposal/ exists, report.md does not)') + (lifecycle === '—' ? '; the project card has no status yet — the hello asks where the product stands' : ` · project status ${lifecycle}`); format = useCase === 'Start a project' ? 'intent-format next ' + root : null; }
 else if (asksDue || asksOpen + openDecisions > 5) { useCase = 'Answer questions'; why = `${asksOpen} question(s) to the owner${asksDue ? `, ${asksDue} said later and due again` : ''} and ${openDecisions} open decision(s) in the KB (intent-format open lists them)`; }
 else { useCase = 'Pick up'; why = 'a KB exists; say where we stopped and what is next (the lines below: the last line, the open topics, what changed after it), then ask what the user wants'; }
 const readNext = routes.get(useCase) || [];
+// The role worn for the whole session leads the list, so a fresh chat loads it with the rest instead of as a step of its own.
+const ROLE = 'product-owner/product-owner-role.md';
+// Tweaks, printed here so a fresh chat has them without opening a file (ENTRY.md, First, always): the owner's sentences,
+// each with its file; the project's; and the settings. Long lists are cut, with the place to read the rest.
+const sentences = (text) => text.split('\n').map((l) => l.trim()).filter((l) => /^[-*]\s+\S/.test(l)).map((l) => l.replace(/^[-*]\s+/, ''));
+const NOT_TWEAKS = ['README.md', 'config.md', 'setup-record.md', 'review-record.md', 'my-extensions-list.md', 'extensions.md', 'connectors.md'];
+const yourTweaks = (() => {
+  const d = tweaksDirs.find((x) => fs.existsSync(x)); if (!d) return [];
+  const out = []; try { for (const n of fs.readdirSync(d).sort()) if (n.endsWith('.md') && !NOT_TWEAKS.includes(n)) for (const l of sentences(fs.readFileSync(path.join(d, n), 'utf8'))) out.push(`${l}   (${n})`); } catch {}
+  return out;
+})();
+const projectTweaks = sentences(read('sandbox/tweaks.md'));
+const yourSettings = tread('config.md').split('\n').map((l) => /^-\s*([^:#]+):\s*([^#]*?)\s*(#.*)?$/.exec(l)).filter((m) => m && m[2] && !/[<>]/.test(m[2])).map((m) => `${m[1].trim()}: ${m[2].trim()}`);
 const working = notes.length ? 'sandbox/notes/' + notes[notes.length - 1] : null;
 
 const out = {
@@ -272,6 +285,7 @@ const out = {
   pipelines, found, review,
   stopped: { last: stopped.line || stopped.last, next: stopped.next, open: stopped.open, changedAfter: after, codeAfter, oldShape: stopped.old },
   harness: { setupRecord: setup, drift, settings },
+  tweaks: { yours: yourTweaks, project: projectTweaks, settings: yourSettings },
   useCase, why, readNext, then: format ? `${format}  (the format's steps; intent-format next keeps the place)` : null, workingNotes: working, formatTool,
 };
 if (json) { console.log(JSON.stringify(out, null, 2)); process.exit(0); }
@@ -288,22 +302,28 @@ if (!versions.length) line('KB', 'none'); else for (const k of kb) line('KB ' + 
 line('Evidence', `inputs ${inputs}${uncited ? ` (${uncited} not yet cited)` : ''}${kickoff ? ' · kickoff answers' : ''}${proposal ? ' · proposal/' : ''}${report ? ' · report.md' : ''}`);
 if (versions.length) line('Open in the KB', `questions to the owner ${asksOpen}${asksLater ? ` (+${asksLater} later${asksDue ? `, ${asksDue} due` : ''})` : ''} · open decisions ${openDecisions} — intent-format open lists them`);
 line('Sandbox (working)', nb ? `ideas ${ideas} open · notes ${notes.length} · research ${research} · specs ${specs} · plans ${plans} · reports ${reports}` : 'none');
-line('Project tweaks', tweaks ? 'yes' : 'no');
 if (unsent) line('Improvement notes', `${unsent} unsent, in Improvements/ beside your settings${unsentOld ? ` (${unsentOld} still in sandbox/improvement-notes.md, the place used before 2.0; \`npx intent-harness update\` moves them)` : ''}`);
 line('Harness set up', setup ? 'yes (Tweaks/setup-record.md)' : 'no');
 line('Your settings', settings + (oldSettings ? '   (the place used before 2.0; `npx intent-harness update` moves them beside the harness)' : '   (written `Tweaks/` everywhere)'));
 line('Format tool', formatTool + '   (written `intent-format` everywhere; use this command)');
 if (drift.length) line('Drift', 'missing: ' + drift.join(', '));
 for (const p of pipelines) line('Spec tool', !p.found ? `${p.tool}: code folder not found (${p.code})`
-  : [p.changed ? `${p.tool} (${p.mode}) wrote ${p.changed} file(s) since ${p.lastRead || 'it was connected'} → build/follow-pipeline.md` : `${p.tool} (${p.mode}): nothing new since ${p.lastRead || 'it was connected'}`,
-     p.block ? null : `our block is missing from ${p.file} → build/connect-pipeline.md (Repair)`].filter(Boolean).join(' · '));
-if (found && !kb.some(k => k.total > 1)) line('Found (setup)', [found.code.length && 'code: ' + found.code.join(', '), found.platforms.length && 'platforms: ' + found.platforms.join(', '), found.design.length && 'design: ' + found.design.join(', '), found.parts.length && 'parts: ' + found.parts.join(', '), found.arch.length && 'architecture: ' + found.arch.join(', '), found.links.length && 'links in README: ' + found.links.join(', ')].filter(Boolean).join(' · ') + ' — guesses for knowledge/project-setup.md');
-if (review) line('Improvement review', `due: ${review.notes} note(s), last review ${review.since} — offer once at a natural pause (self-improvement/review.md)`);
+  : [p.changed ? `${p.tool} (${p.mode}) wrote ${p.changed} file(s) since ${p.lastRead || 'it was connected'} → build/read-back-from-spec-tool-skill.md` : `${p.tool} (${p.mode}): nothing new since ${p.lastRead || 'it was connected'}`,
+     p.block ? null : `our block is missing from ${p.file} → build/connect-spec-tool-skill.md (Repair)`].filter(Boolean).join(' · '));
+if (found && !kb.some(k => k.total > 1)) line('Found (setup)', [found.code.length && 'code: ' + found.code.join(', '), found.platforms.length && 'platforms: ' + found.platforms.join(', '), found.design.length && 'design: ' + found.design.join(', '), found.parts.length && 'parts: ' + found.parts.join(', '), found.arch.length && 'architecture: ' + found.arch.join(', '), found.links.length && 'links in README: ' + found.links.join(', ')].filter(Boolean).join(' · ') + ' — guesses for knowledge/project-setup-skill.md');
+if (review) line('Improvement review', `due: ${review.notes} note(s), last review ${review.since} — offer once at a natural pause (self-improvement/improvement-review-skill.md)`);
 console.log('');
 line('Use case', `${useCase} — ${why}`);
-line('Load, in order', readNext.length ? readNext.join(' · ') : '(see the route table in ENTRY.md)');
+line('Load, in order', [ROLE + ' (your role, the whole session)', ...(readNext.length ? [...new Set(readNext)].filter((f) => f !== ROLE) : ['(then see the route table in ENTRY.md)'])].join(' · '));
 if (out.then) line('Then', out.then);
 if (working) line('Working notes', working + ' (sandbox: not truth)');
+{
+  const show = (key, list, max, rest) => { list.slice(0, max).forEach((t, i) => line(i ? '' : key, t)); if (list.length > max) line('', `and ${list.length - max} more: ${rest}`); if (!list.length) line(key, 'none'); };
+  console.log('');
+  show('Your tweaks', yourTweaks, 30, `read the files in ${settings}`);
+  show('Project tweaks', projectTweaks, 20, 'read sandbox/tweaks.md');
+  if (yourSettings.length) line('Settings', yourSettings.join(' · '));
+}
 if (versions.length) {
   const rel = (p) => { const r = path.relative(process.cwd(), p) || '.', s = !r.startsWith('..') && !path.isAbsolute(r) ? r : p; return /\s/.test(s) ? `"${s}"` : s; };
   console.log('');
@@ -314,5 +334,5 @@ if (versions.length) {
   if (stopped.open.length > 8) line('', `and ${stopped.open.length - 8} more: node ${rel(path.join(harness, 'core', 'where-we-stopped.mjs'))} ${rel(root)}`);
   if (after.length) line('Changed after it', `${after.length}${after.length >= 200 ? '+' : ''} file(s): ${after.slice(0, 5).join(', ')}${after.length > 5 ? ', …' : ''} — the last chat may have been left mid-work: look at them before trusting the line`);
   if (codeAfter && (codeAfter.commits || codeAfter.uncommitted)) line('Code after it', `${codeAfter.commits} commit(s) · ${codeAfter.uncommitted} file(s) not committed (${codeAfter.code})`);
-  line('Add a line', `node ${rel(path.join(harness, 'core', 'where-we-stopped.mjs'))} ${rel(root)} <moment> "<what>" [--next "<what is next>"] [--about <topic>]   (core/welcome.md, Where we stopped)`);
+  line('Add a line', `node ${rel(path.join(harness, 'core', 'where-we-stopped.mjs'))} ${rel(root)} <moment> "<what>" [--next "<what is next>"] [--about <topic>]   (core/where-we-stopped-rule.md)`);
 }
